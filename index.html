@@ -422,11 +422,11 @@ hr{border:0;border-top:1px solid #f0e5ef}
 <div id="chatShell" class="card chat-shell messenger-shell">
   <div class="chat-head">
     <div class="bot-avatar">✿</div>
-    <div><div class="chat-head-title">Assistant Mon Cycle</div><div class="chat-status"><i class="status-dot"></i> Assistant IA en ligne · prête à discuter</div></div>
+    <div><div class="chat-head-title">Glodi AI</div><div class="chat-status"><i class="status-dot"></i> Glodi AI · prête à discuter</div></div>
     <div class="chat-tools"><button class="icon-btn" id="offlineModelBtn" title="Activer le mode IA léger hors ligne" aria-label="Activer le mode IA léger hors ligne" onclick="prepareOfflineModel()">⚡ IA légère</button><button class="icon-btn" title="Historique des conversations" aria-label="Historique des conversations" onclick="toggleChatHistory()">🕘</button><button class="icon-btn" title="Effacer la conversation" aria-label="Effacer la conversation" onclick="clearChat()">⌫</button></div>
   </div>
   <div id="offlineModelStatus" class="offline-model-status" aria-live="polite" hidden></div>
-  <div id="chat" class="chat-window" role="log" aria-live="polite" aria-label="Conversation avec l'assistant">
+  <div id="chat" class="chat-window" role="log" aria-live="polite" aria-label="Conversation avec Glodi AI">
     <div class="assistant-msg bot">Coucou 🌸 Comment vas-tu aujourd’hui ? Je suis contente de discuter avec toi. Tu peux me raconter ta journée, me poser une question ou simplement venir papoter. 💗</div>
   </div>
   <div id="chatHistoryPanel" class="chat-window" role="region" aria-label="Historique des conversations"></div>
@@ -1409,7 +1409,7 @@ async function askAssistant(q){
     knowledge:retrieveKnowledge(t,8).map(e=>e.answer).slice(0,8),
     assistantGuidance:{
      language:'fr',
-     identity:'Tu es l’assistante conversationnelle de Mon Cycle. Adresse-toi à la personne par son prénom enregistré lorsqu’il est disponible, sans le répéter artificiellement.',
+     identity:'Tu es Glodi AI, l’assistante intelligente intégrée à Mon Cycle AI. Adresse-toi à la personne par son prénom enregistré lorsqu’il est disponible, sans le répéter artificiellement.',
      reasoningProtocol:[
       'Lis les derniers messages dans leur ordre et considère-les comme le contexte prioritaire de la question actuelle.',
       'Identifie l’intention, le sujet, la demande précise et le résultat attendu avant de rédiger la réponse.',
@@ -2887,6 +2887,7 @@ label{display:block;font-size:12px!important;font-weight:750!important;color:#66
 <script src="./mon-cycle-french-engine.js"></script>
 <script src="./mon-cycle-health-knowledge.js"></script>
 <script src="./mon-cycle-user-memory.js"></script>
+<script src="./glodi-ai-guide.js"></script>
 </body></html>
 
 
