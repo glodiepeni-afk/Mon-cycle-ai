@@ -256,6 +256,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 <main>
 <section id="home" class="view active">
 <div class="home-profile-card" id="homeProfileCard">
+ <span id="hello" hidden></span>
  <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div>
  <div class="home-profile-copy"><div class="home-profile-greeting" id="homeProfileGreeting">Bienvenue 🌸</div><div class="home-profile-name" id="homeProfileName">Ton espace personnel</div><div class="home-profile-sub" id="homeProfileSub">Ravie de te retrouver aujourd’hui.</div></div>
  <button class="home-profile-edit" type="button" onclick="show('profile')" aria-label="Modifier mon profil">✎</button>
@@ -387,8 +388,8 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
    <div id="profilePhotoPreview" class="big-avatar" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#fff0f6;display:grid;place-items:center;font-size:28px">🌸</div>
    <div class="muted">Choisis une photo depuis ton téléphone. Elle restera enregistrée sur cet appareil.</div>
   </div>
-  <input id="profilePhotoInput" type="file" accept="image/*" capture="user" style="display:none">
-  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">Choisir une photo</button>
+  <input id="profilePhotoInput" type="file" accept="image/*" style="display:none">
+  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">Choisir dans Photos ou Fichiers</button>
   <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="removeProfilePhoto()">Retirer la photo</button>
  </div>
  <div class="tile" id="touchSettingsTile"><h3>👆 Confort de l’écran tactile</h3>
@@ -2439,8 +2440,8 @@ body.mc-reduce-motion *,body.mc-reduce-motion *::before,body.mc-reduce-motion *:
  });
  function renderPhoto(){
   let data='';try{data=localStorage.getItem(PHOTO_KEY)||''}catch(e){}
-  const targets=[$('profilePhotoPreview'),document.querySelector('header .avatar'),document.querySelector('#accountLoggedIn .big-avatar')].filter(Boolean);
-  targets.forEach(el=>{if(data){el.innerHTML='<img alt="Photo de profil" src="'+data+'">';}else{el.textContent=el.id==='profilePhotoPreview'?'🌸':(el.classList.contains('big-avatar')?'🌸':'♡');}});
+  const targets=[$('profilePhotoPreview'),$('homeProfilePhoto'),document.querySelector('header .avatar'),document.querySelector('#accountLoggedIn .big-avatar')].filter(Boolean);
+  targets.forEach(el=>{if(data){el.innerHTML='<img alt="Photo de profil" src="'+data+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">';}else{el.textContent=(el.id==='profilePhotoPreview'||el.id==='homeProfilePhoto'||el.classList.contains('big-avatar'))?'🌸':'♡';}});
  }
  window.removeProfilePhoto=function(){try{localStorage.removeItem(PHOTO_KEY)}catch(e){}renderPhoto();if(typeof toast==='function')toast('Photo de profil retirée.');};
  $('profilePhotoInput').addEventListener('change',e=>{
