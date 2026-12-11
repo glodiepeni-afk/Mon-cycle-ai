@@ -114,6 +114,56 @@
  'health-appointment':['que dire au gynecologue','comment expliquer mes douleurs au medecin','que noter avant une consultation'],
  'privacy-health':['est ce que je dois donner mon nom pour poser une question','puis je parler sans donner mes informations personnelles']
  };
+
+ // Enrichissement lexical : synonymes, expressions courantes et français conversationnel.
+ const vocabulary={
+  'cycle-definition':['menstruations','menstruation','règles','retour de règles','période menstruelle','cycle des règles','calendrier menstruel'],
+  'hormones':['bouleversement hormonal','variation hormonale','œstrogènes','progestérone','hormones ovariennes'],
+  'phases':['début du cycle','fin du cycle','après les menstruations','avant les prochaines règles'],
+  'cycle-length':['cycle long','cycle court','rythme menstruel','intervalle entre les règles'],
+  'irregular-causes':['dérèglement hormonal','cycle décalé','dates imprévisibles','règles qui ne sont pas régulières'],
+  'late-period':['retard menstruel','règles en retard','menstruations tardives','date dépassée'],
+  'ovulation':['libération de l ovocyte','période ovulatoire','pic ovulatoire'],
+  'fertile-window':['fenêtre de fertilité','période de fécondité','jours à risque de grossesse'],
+  'cervical-mucus':['sécrétions cervicales','pertes filantes','pertes glissantes'],
+  'spotting':['métrorragies','saignements intermenstruels','traces rosées','traces brunâtres'],
+  'cramps-cause':['spasmes utérins','contractions de l utérus','douleurs menstruelles','dysménorrhée'],
+  'cramps-relief':['apaiser les crampes','atténuer les douleurs','calmer les spasmes'],
+  'endometriosis':['endométriose','douleurs pelviennes chroniques'],
+  'adenomyosis':['adénomyose','douleurs utérines'],
+  'pcos':['syndrome des ovaires polykystiques','ovaires polykystiques','trouble ovulatoire'],
+  'thyroid':['glande thyroïde','dérèglement thyroïdien'],
+  'fibroids':['fibrome utérin','myome','tumeur bénigne de l utérus'],
+  'heavy-bleeding':['règles hémorragiques','flux menstruel abondant','pertes sanguines importantes','ménorragies'],
+  'anemia':['carence en fer','déficit en fer','anémie ferriprive'],
+  'pms':['syndrome prémenstruel','symptômes avant les règles','tension prémenstruelle'],
+  'pmdd':['trouble dysphorique prémenstruel','syndrome prémenstruel sévère'],
+  'vaginal-discharge':['sécrétions vaginales','leucorrhées','pertes intimes'],
+  'vaginal-hygiene':['hygiène de la vulve','toilette intime externe'],
+  'infection':['mycose vaginale','vaginose','infection sexuellement transmissible','IST'],
+  'pregnancy-test':['dépistage de grossesse','test urinaire','bêta hcg'],
+  'pregnancy-risk':['rapport à risque','rapport sans protection','risque de conception'],
+  'emergency-contraception':['contraception post-coïtale','pilule du lendemain','urgence contraceptive'],
+  'contraception':['prévention d une grossesse','méthode contraceptive','protection contraceptive'],
+  'puberty':['adolescence','premières menstruations','ménarche'],
+  'menopause':['transition ménopausique','périménopause','arrêt définitif des règles'],
+  'postpartum':['post-partum','retour de couches','allaitement maternel'],
+  'exercise':['activité physique','entraînement','effort sportif'],
+  'nutrition':['apports nutritionnels','alimentation équilibrée','apport en fer'],
+  'sleep-stress':['charge mentale','tension nerveuse','rythme de sommeil'],
+  'health-appointment':['consultation gynécologique','sage-femme','professionnel de santé']
+ };
+ const conversationalExamples={
+  'late-period':['ça tarde à venir','je les attends toujours','mon calendrier est dépassé'],
+  'cramps-cause':['j ai des tiraillements dans le bas ventre','ça me lance dans le ventre','j ai des spasmes'],
+  'heavy-bleeding':['mon flux est vraiment très fort','je dois me changer sans arrêt','j ai beaucoup de caillots'],
+  'vaginal-discharge':['j ai des sécrétions inhabituelles','ça sent différent au niveau intime','mes pertes ont changé'],
+  'mood-cycle':['je ne me reconnais pas avant mes règles','je suis à fleur de peau','je me sens plus sensible'],
+  'pregnancy-risk':['j ai peur d être enceinte','il y a eu un accident avec le préservatif','on n était pas protégés'],
+  'ovulation':['je voudrais repérer ma période d ovulation','comment reconnaître ma fenêtre fertile'],
+  'health-appointment':['comment raconter tout ça à la sage-femme','je ne sais pas quoi expliquer au médecin']
+ };
+ for(const [id,phrases] of Object.entries(conversationalExamples)){if(examples[id])examples[id].push(...phrases);}
  function exampleMatch(t){
   const words=s=>normText(s).split(' ').filter(w=>w.length>2);
   const input=words(t); if(input.length<2)return null;
@@ -152,5 +202,5 @@
   }
   return {text:'Je veux bien t’aider. Peux-tu me décrire ce que tu veux comprendre, depuis quand cela se produit et ce que tu ressens ? Tu peux rester générale et ne partager que ce qui te met à l’aise. Je ne poserai pas de diagnostic, mais je peux t’expliquer les causes possibles et les prochaines étapes.',src:'local-health',support:false};
  };
- window.MonCycleHealthKnowledge={version:'3.1',topics:bank.length,examplePhrases:Object.values(examples).reduce((n,a)=>n+a.length,0),offline:true,domains:['cycle','hormones','ovulation','fertilite','douleurs','SOPK','endometriose','saignements','sante vaginale','contraception','grossesse','menopause','bien-etre'],sourceBasis:['OMS','NHS','NICHD']};
+ window.MonCycleHealthKnowledge={version:'3.2',topics:bank.length,vocabularyGroups:Object.keys(vocabulary).length,offline:true,examplePhrases:Object.values(examples).reduce((n,a)=>n+a.length,0),offline:true,domains:['cycle','hormones','ovulation','fertilite','douleurs','SOPK','endometriose','saignements','sante vaginale','contraception','grossesse','menopause','bien-etre'],sourceBasis:['OMS','NHS','NICHD']};
 })();
