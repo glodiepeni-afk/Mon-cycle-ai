@@ -12,31 +12,9 @@ function send(type, data = {}) {
   self.postMessage({ type, ...data });
 }
 
-// Surveillance des requêtes réseau
+// Conserver fetch natif : Transformers.js peut rencontrer des 404
+// sur des fichiers optionnels sans que le chargement du modèle échoue.
 const nativeFetch = globalThis.fetch.bind(globalThis);
-
-globalThis.fetch = async (input, init) => {
-  const url = typeof input === 'string'
-    ? input
-    : (input && input.url ? input.url : String(input));
-
-  try {
-    const response = await nativeFetch(input, init);
-
-    if (!response.ok) {
-      const detail = `HTTP ${response.status} ${response.statusText || ''}`;
-      send('network-warning', { message: detail, url });
-      throw new Error(`${detail} sur ${url}`);
-    }
-
-    return response;
-
-  } catch (error) {
-    const detail = error?.message || String(error);
-    send('network-failure', { message: detail, url });
-    throw new Error(`Échec réseau sur ${url} — ${detail}`);
-  }
-};
 
 self.onmessage = async (event) => {
   const message = event.data || {};
