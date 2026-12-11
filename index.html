@@ -257,7 +257,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 <section id="home" class="view active">
 <div class="home-profile-card" id="homeProfileCard">
  <span id="hello" hidden></span>
- <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div>
+ <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div><span id="hello" hidden></span>
  <div class="home-profile-copy"><div class="home-profile-greeting" id="homeProfileGreeting">Bienvenue 🌸</div><div class="home-profile-name" id="homeProfileName">Ton espace personnel</div><div class="home-profile-sub" id="homeProfileSub">Ravie de te retrouver aujourd’hui.</div></div>
  <button class="home-profile-edit" type="button" onclick="show('profile')" aria-label="Modifier mon profil">✎</button>
 </div>
@@ -388,8 +388,10 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
    <div id="profilePhotoPreview" class="big-avatar" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#fff0f6;display:grid;place-items:center;font-size:28px">🌸</div>
    <div class="muted">Choisis une photo depuis ton téléphone. Elle restera enregistrée sur cet appareil.</div>
   </div>
-  <input id="profilePhotoInput" type="file" accept="image/*" style="display:none">
-  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">Choisir dans Photos ou Fichiers</button>
+  <input id="profilePhotoInput" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Sélectionner une photo dans la galerie">
+  <input id="profileFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.heic,image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Sélectionner une image dans les fichiers">
+  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">🖼️ Choisir depuis mes Photos</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="document.getElementById('profileFileInput').click()">📁 Parcourir les Fichiers du téléphone</button>
   <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="removeProfilePhoto()">Retirer la photo</button>
  </div>
  <div class="tile" id="touchSettingsTile"><h3>👆 Confort de l’écran tactile</h3>
@@ -2444,20 +2446,23 @@ body.mc-reduce-motion *,body.mc-reduce-motion *::before,body.mc-reduce-motion *:
   targets.forEach(el=>{if(data){el.innerHTML='<img alt="Photo de profil" src="'+data+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">';}else{el.textContent=(el.id==='profilePhotoPreview'||el.id==='homeProfilePhoto'||el.classList.contains('big-avatar'))?'🌸':'♡';}});
  }
  window.removeProfilePhoto=function(){try{localStorage.removeItem(PHOTO_KEY)}catch(e){}renderPhoto();if(typeof toast==='function')toast('Photo de profil retirée.');};
- $('profilePhotoInput').addEventListener('change',e=>{
+ function handleProfileImage(e){
   const file=e.target.files&&e.target.files[0];if(!file)return;
-  if(!file.type.startsWith('image/')){if(typeof toast==='function')toast('Choisis un fichier image.');return;}
+  if(!file.type.startsWith('image/')){if(typeof toast==='function')toast('Ce fichier n’est pas une image.');e.target.value='';return;}
+  if(file.size>15*1024*1024){if(typeof toast==='function')toast('Image trop volumineuse (maximum 15 Mo).');e.target.value='';return;}
   const reader=new FileReader();reader.onload=()=>{
    const img=new Image();img.onload=()=>{
-    const canvas=document.createElement('canvas'),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas'),max=480,scale=Math.min(1,max/Math.max(img.width,img.height));
     canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
     const data=canvas.toDataURL('image/jpeg',.78);
     try{localStorage.setItem(PHOTO_KEY,data);renderPhoto();if(typeof toast==='function')toast('Photo de profil enregistrée.');}
-    catch(err){if(typeof toast==='function')toast('Espace de stockage insuffisant pour cette photo.');}
-   };img.src=reader.result;
-  };reader.readAsDataURL(file);e.target.value='';
- });
+    catch(err){if(typeof toast==='function')toast('Stockage insuffisant. Choisis une image plus petite.');}
+   };img.onerror=()=>{if(typeof toast==='function')toast('Impossible de lire cette image.');};img.src=reader.result;
+  };reader.onerror=()=>{if(typeof toast==='function')toast('Impossible d’ouvrir ce fichier.');};reader.readAsDataURL(file);e.target.value='';
+ }
+ $('profilePhotoInput').addEventListener('change',handleProfileImage);
+ $('profileFileInput').addEventListener('change',handleProfileImage);
  // Keep the assistant's lightweight knowledge available offline and add help for the new controls.
  const extra=[
   {id:'profil-photo',questions:['comment mettre une photo de profil','changer ma photo','photo de profil'],answer:'Ouvre Profil, puis la rubrique Photo de profil et appuie sur Choisir une photo. Elle est enregistrée sur cet appareil.'},
