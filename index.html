@@ -378,7 +378,22 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
  </div>
  <p id="accountError" class="muted" role="alert"></p>
 </div>
-<div class="profile-grid">
+<div class="tile" id="profilePhotoTile"><h3>🖼️ Photo de profil</h3>
+  <div class="row" style="justify-content:flex-start;gap:12px">
+   <div id="profilePhotoPreview" class="big-avatar" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#fff0f6;display:grid;place-items:center;font-size:28px">🌸</div>
+   <div class="muted">Choisis une photo depuis ton téléphone. Elle restera enregistrée sur cet appareil.</div>
+  </div>
+  <input id="profilePhotoInput" type="file" accept="image/*" capture="user" style="display:none">
+  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">Choisir une photo</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="removeProfilePhoto()">Retirer la photo</button>
+ </div>
+ <div class="tile" id="touchSettingsTile"><h3>👆 Confort de l’écran tactile</h3>
+  <label style="display:flex;align-items:center;gap:10px"><input id="touchVibration" type="checkbox" style="width:auto;margin:5px 0"> Petite vibration au toucher</label>
+  <label style="display:flex;align-items:center;gap:10px"><input id="touchLarge" type="checkbox" style="width:auto;margin:5px 0"> Agrandir les boutons et zones tactiles</label>
+  <label style="display:flex;align-items:center;gap:10px"><input id="touchReduceMotion" type="checkbox" style="width:auto;margin:5px 0"> Réduire les animations</label>
+  <p class="muted">Ces réglages améliorent le confort sur téléphone. La vibration dépend des capacités du navigateur et de l’appareil.</p>
+ </div>
+ <div class="profile-grid">
  <div class="tile"><h3>🎛️ Paramètres du cycle</h3>
   <label>Durée habituelle du cycle (jours)</label><input id="cycleInput" type="number" min="15" max="60" value="28">
   <label>Durée habituelle des règles (jours)</label><input id="periodInput" type="number" min="1" max="15" value="5">
@@ -766,12 +781,12 @@ function initChatInput(){
  field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendQuestion();}});
  field.addEventListener('input',()=>{field.style.height='48px';field.style.height=Math.min(field.scrollHeight,112)+'px';});
 }
-async function enableNotifications(){if(!('Notification' in window)){alert('Notifications non prises en charge par ce navigateur.');return}let p=await Notification.requestPermission();if(p==='granted'){new Notification('Mon Cycle 🌸',{body:'Les notifications sont activées : rappel quotidien, rappel avant tes règles estimées et alertes en cas de journée difficile.'});checkCycleReminder();checkDailyLogReminder();checkLateAlert();alert('Notifications autorisées. Important : le navigateur ne peut pas garantir un rappel si l’application est fermée.')}else alert('Autorisation non accordée.')}
+async function enableNotifications(){if(!('Notification' in window)){toast('Ce navigateur ne prend pas en charge les notifications.');return}try{let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();if(p==='granted'){toast('Notifications autorisées 🌸');try{new Notification('Mon Cycle 🌸',{body:'Les rappels sont activés sur cet appareil.'})}catch(e){}checkCycleReminder();checkDailyLogReminder();checkLateAlert();}else if(p==='denied'){toast('Autorisation bloquée. Ouvre les paramètres du site dans Chrome puis autorise les notifications.');}else{toast('Autorisation non accordée. Réessaie depuis les paramètres du site.');}}catch(e){toast('Impossible d’ouvrir la demande d’autorisation. Vérifie les paramètres du navigateur.');}}
 function checkCycleReminder(){if(!('Notification' in window)||Notification.permission!=='granted')return;let p=phaseInfo();if(!p)return;let days=diff(iso(new Date()),p.next),key='mon-cycle-reminder-'+p.next;if(days>=0&&days<=2&&!localStorage.getItem(key)){new Notification('Mon Cycle 🌸',{body:days===0?'Tes règles sont estimées aujourd’hui.':'Tes règles sont estimées dans '+days+' jour(s). Cette date reste approximative.'});localStorage.setItem(key,'1')}}
 function checkDailyLogReminder(){if(!('Notification' in window)||Notification.permission!=='granted')return;const today=iso(new Date()),key='mon-cycle-daily-'+today;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');new Notification('Mon Cycle 🌸',{body:'Petit rappel du jour : note tes règles, ton humeur ou tes symptômes dans le Journal pour suivre ton cycle 💗'})}
 function checkLateAlert(){if(!('Notification' in window)||Notification.permission!=='granted')return;const ls=lastStart();if(!ls)return;const late=diff(ls,iso(new Date()))-data.cycle;if(late>=7){const key='mon-cycle-late-'+ls;if(!localStorage.getItem(key)){localStorage.setItem(key,'1');new Notification('Mon Cycle 🌸 — retard de règles',{body:'Tes dernières règles enregistrées datent d’il y a '+diff(ls,iso(new Date()))+' jours, soit environ '+late+' jours de plus que ton cycle habituel ('+data.cycle+' jours). Un décalage arrive (stress, fatigue, voyage). Si une grossesse est possible, un test peut t’informer ; si cela se répète, un avis médical est utile.'})}}}
 function checkEntryAlert(entry){if(!('Notification' in window)||Notification.permission!=='granted')return;if(!entry)return;const severe=(entry.symptoms||[]).some(s=>/intense|abondant/i.test(s));const down=(entry.mood==='Triste'||entry.mood==='Irritable')&&(entry.symptoms||[]).length>=3;if(severe||down){new Notification('Mon Cycle 🌸 — prends soin de toi',{body:'Tu as noté une journée difficile. Repose-toi, hydrate-toi et mets une bouillotte si besoin. Si la douleur est intense, nouvelle ou invalidante, consulte un professionnel de santé 💗'})}}
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600)}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},5000)}
 function resetLogForm(){$('logDate').value=iso(new Date());$('flow').value='none';document.querySelectorAll('#symptoms input').forEach(c=>c.checked=false);$('mood').selectedIndex=0;$('notes').value=''}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkCycleReminder();checkDailyLogReminder();checkLateAlert()}});
 
@@ -2336,106 +2351,128 @@ try{if(Array.isArray(window.GENERAL_KNOWLEDGE)){
 })();</script>
 
 
-<style id="mc-generative-local-style">
-#mcGenerativeBtn{border:1px solid #d9b3ca;background:#fff5fa;color:#873d68;border-radius:12px;padding:8px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
-#mcGenerativeBtn:disabled{opacity:.6;cursor:wait}
-#mcGenerativeProgress{margin:8px 12px;padding:10px 12px;border:1px solid #ead8e4;border-radius:12px;background:#fff8fc;color:#65445a;font-size:12px;line-height:1.45}
-#mcGenerativeProgress[hidden]{display:none}
-#mcGenerativeProgress progress{width:100%;height:7px;accent-color:#b84f83}
+
+
+
+<style id="mc-profile-guide-enhancements">
+#mcGuideOverlay{position:fixed;inset:0;z-index:10000;background:rgba(37,20,32,.62);display:none;align-items:center;justify-content:center;padding:18px}
+#mcGuideOverlay.open{display:flex}
+.mc-guide-card{width:min(100%,460px);background:#fff;border-radius:24px;padding:22px;box-shadow:0 24px 80px #0005;color:var(--ink)}
+.mc-guide-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mc-guide-step{font-size:12px;color:var(--muted)}
+.mc-guide-icon{width:58px;height:58px;border-radius:18px;background:var(--pale);display:grid;place-items:center;font-size:30px;margin:18px 0 10px}
+.mc-guide-card h2{font-size:21px;margin:0 0 8px}
+.mc-guide-card p{font-size:14px;line-height:1.6;color:var(--muted);min-height:66px}
+.mc-guide-dots{display:flex;gap:6px;margin:18px 0}
+.mc-guide-dots i{height:6px;flex:1;border-radius:99px;background:#eee}
+.mc-guide-dots i.active{background:var(--pink)}
+.mc-guide-actions{display:flex;gap:8px}
+.mc-guide-actions button{flex:1;min-height:46px}
+#profilePhotoPreview img,.big-avatar img,.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+body.mc-large-touch .btn,body.mc-large-touch .tab,body.mc-large-touch .icon-btn,body.mc-large-touch input,body.mc-large-touch select{min-height:50px}
+body.mc-large-touch .btn,body.mc-large-touch .tab,body.mc-large-touch .icon-btn{padding:14px 16px}
+body.mc-reduce-motion *,body.mc-reduce-motion *::before,body.mc-reduce-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:420px){.mc-guide-card{padding:18px}.mc-guide-card h2{font-size:19px}}
 </style>
-<style id="mc-chat-professional-polish">
-#chat{scrollbar-width:thin;scrollbar-color:#dfc4d4 transparent}
-.chat-window{height:min(55vh,560px);min-height:280px;padding:16px;background:linear-gradient(180deg,#fff 0%,#fffafd 100%);overscroll-behavior:contain}
-.assistant-msg{max-width:min(86%,620px);padding:13px 16px;border-radius:19px;font-size:14px;line-height:1.65;letter-spacing:.05px;box-shadow:0 4px 16px rgba(54,31,48,.055);animation:mcMessageIn .2s ease-out}
-.assistant-msg.bot{background:#f7f3fc;border:1px solid #ebe3f4;border-bottom-left-radius:7px;color:#382d3b}
-.assistant-msg.user{background:linear-gradient(135deg,#a94778,#cf719b);border:1px solid rgba(255,255,255,.2);border-bottom-right-radius:7px;color:#fff}
-.chat-head{border-bottom:1px solid #f1e5ec}
-.chat-tools button{transition:transform .18s,box-shadow .18s}
-.chat-tools button:active{transform:scale(.96)}
-#mcGenerativeBtn{min-height:40px;padding:9px 13px;border-radius:13px;background:linear-gradient(135deg,#fff7fb,#f7efff);border:1px solid #e8d5e2;box-shadow:0 3px 12px rgba(100,52,82,.07);font-size:12px}
-#mcGenerativeProgress{border-radius:15px;box-shadow:0 5px 18px rgba(80,45,68,.06);transition:opacity .2s}
-#mcGenerativeProgress.mc-error{border-color:#f0c9ce;background:#fff7f7;color:#963d4c}
-#mcGenerativeProgress progress{height:8px;border-radius:99px;overflow:hidden}
-@keyframes mcMessageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:480px){.chat-window{height:55vh;min-height:250px;padding:12px}.assistant-msg{max-width:91%;font-size:13.5px;padding:11px 13px}}
-@media(prefers-reduced-motion:reduce){.assistant-msg{animation:none}}
-</style>
-<script id="mc-generative-local-runtime">
-/* IA avancée locale : Qwen2.5 0.5B quantifié, chargé dans un Worker pour préserver l'interface. */
+<div id="mcGuideOverlay" role="dialog" aria-modal="true" aria-labelledby="mcGuideTitle">
+ <div class="mc-guide-card">
+  <div class="mc-guide-top"><strong>Bienvenue dans Mon Cycle 🌸</strong><span class="mc-guide-step" id="mcGuideStep">1 / 6</span></div>
+  <div class="mc-guide-icon" id="mcGuideIcon">🏠</div>
+  <h2 id="mcGuideTitle">Ton espace personnel</h2>
+  <p id="mcGuideText">Découvre les principales rubriques de l’application en quelques étapes.</p>
+  <div class="mc-guide-dots" id="mcGuideDots"></div>
+  <div class="mc-guide-actions"><button class="btn ghost" type="button" id="mcGuideSkip">Passer</button><button class="btn" type="button" id="mcGuideNext">Suivant</button></div>
+ </div>
+</div>
+<script id="mc-profile-guide-runtime">
 (function(){
  'use strict';
- const MODEL_ID='onnx-community/Qwen2.5-0.5B-Instruct';
- const CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
- const ESTIMATED_MB=786;
- let worker=null,loading=false,loaded=false,lastError='',requestId=0,pending=new Map();
  const $=id=>document.getElementById(id);
- function ensureUI(){
-  const tools=document.querySelector('.chat-tools');
-  if(tools&&!$('mcGenerativeBtn')){const b=document.createElement('button');b.id='mcGenerativeBtn';b.type='button';b.textContent='⬇️ IA avancée';b.title='Télécharger puis charger Qwen2.5 0.5B local';b.addEventListener('click',downloadAndLoad);tools.insertBefore(b,tools.firstChild);}
-  const status=$('offlineModelStatus');
-  if(status&&!$('mcGenerativeProgress')){const d=document.createElement('div');d.id='mcGenerativeProgress';d.hidden=true;d.setAttribute('aria-live','polite');status.insertAdjacentElement('afterend',d);}
+ const GUIDE_KEY='mon-cycle-guide-complete-v1';
+ const PHOTO_KEY='mon-cycle-profile-photo-v1';
+ const TOUCH_KEY='mon-cycle-touch-settings-v1';
+ const steps=[
+  ['🏠','Accueil','Retrouve un aperçu de ton cycle, les dates estimées et les raccourcis vers les rubriques importantes.'],
+  ['📝','Journal du cycle','Enregistre le début de tes règles, ton humeur et tes symptômes. Des informations régulières rendent le suivi plus utile.'],
+  ['🗓️','Calendrier et statistiques','Consulte les jours enregistrés, les phases estimées et l’évolution de tes cycles. Les prévisions restent indicatives.'],
+  ['💬','Assistant local','Pose des questions sur l’application, le cycle, le bien-être ou le sport. La base de connaissances locale fonctionne sans connexion, mais ses réponses sont plus limitées qu’une IA en ligne.'],
+  ['🔐','Journal intime','Garde tes notes personnelles dans l’espace privé. Le code du journal protège l’accès sur cet appareil.'],
+  ['👤','Profil et réglages','Crée ton compte, ajoute une photo, règle les notifications, le confort tactile et tes préférences. Tu peux revenir à ce guide depuis cette rubrique.']
+ ];
+ let index=0,timer=null;
+ function renderGuide(){
+  $('mcGuideIcon').textContent=steps[index][0];$('mcGuideTitle').textContent=steps[index][1];$('mcGuideText').textContent=steps[index][2];
+  $('mcGuideStep').textContent=(index+1)+' / '+steps.length;$('mcGuideNext').textContent=index===steps.length-1?'Terminer':'Suivant';
+  $('mcGuideDots').innerHTML=steps.map((_,i)=>'<i class="'+(i===index?'active':'')+'"></i>').join('');
  }
- let mcProgressTimer=null;
- function report(message,percent,detail){
-  ensureUI();const el=$('mcGenerativeProgress');if(!el)return;
-  if(mcProgressTimer){clearTimeout(mcProgressTimer);mcProgressTimer=null;}
-  el.hidden=false;el.textContent='';
-  const label=document.createElement('div');label.textContent=message;el.appendChild(label);
-  if(Number.isFinite(percent)){const pr=document.createElement('progress');pr.max=100;pr.value=Math.max(0,Math.min(100,percent));el.appendChild(pr);const small=document.createElement('div');small.textContent=Math.round(pr.value)+' %';el.appendChild(small);}
-  if(detail){const d=document.createElement('div');d.style.marginTop='6px';d.style.opacity='.85';d.style.overflowWrap='anywhere';d.textContent=detail;el.appendChild(d);}
-  const isError=/erreur|échec|échoué|bloqué|inaccessible|n’a pas pu|impossible|failed|error/i.test(message);
-  if(isError){el.classList.add('mc-error');mcProgressTimer=setTimeout(()=>{el.hidden=true;el.textContent='';el.classList.remove('mc-error');mcProgressTimer=null;},10000);}
-  else el.classList.remove('mc-error');
+ function closeGuide(done){
+  $('mcGuideOverlay').classList.remove('open');
+  if(done){try{localStorage.setItem(GUIDE_KEY,'1')}catch(e){}}
  }
- function deviceCheck(){
-  const ram=Number(navigator.deviceMemory||0);
-  if(!('Worker' in window)||!('indexedDB' in window))return {ok:false,reason:'Ce navigateur ne prend pas en charge le chargement isolé du modèle. Mets Chrome à jour.'};
-  if(location.protocol==='file:')return {ok:false,reason:'Pour télécharger le modèle avancé, ouvre Mon Cycle depuis son adresse HTTPS (Render ou GitHub Pages), pas directement depuis le fichier HTML.'};
-  if(navigator.storage&&navigator.storage.estimate)return {ok:true,ram};
-  return {ok:true,ram};
+ function openGuide(){index=0;renderGuide();$('mcGuideOverlay').classList.add('open')}
+ $('mcGuideNext').addEventListener('click',()=>{if(index<steps.length-1){index++;renderGuide()}else closeGuide(true)});
+ $('mcGuideSkip').addEventListener('click',()=>closeGuide(true));
+ $('mcGuideOverlay').addEventListener('touchstart',e=>{const t=e.changedTouches[0];$('mcGuideOverlay').dataset.touchX=t.clientX},{passive:true});
+ $('mcGuideOverlay').addEventListener('touchend',e=>{const x=Number($('mcGuideOverlay').dataset.touchX||0),dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55){if(dx<0&&index<steps.length-1)index++;else if(dx>0&&index>0)index--;renderGuide()}},{passive:true});
+ function applyTouch(){
+  let cfg={};try{cfg=JSON.parse(localStorage.getItem(TOUCH_KEY)||'{}')}catch(e){}
+  document.body.classList.toggle('mc-large-touch',!!cfg.large);
+  document.body.classList.toggle('mc-reduce-motion',!!cfg.reduceMotion);
+  if($('touchVibration'))$('touchVibration').checked=!!cfg.vibration;
+  if($('touchLarge'))$('touchLarge').checked=!!cfg.large;
+  if($('touchReduceMotion'))$('touchReduceMotion').checked=!!cfg.reduceMotion;
  }
- function cleanupWorker(){try{if(worker){worker.terminate();if(worker._blobUrl)URL.revokeObjectURL(worker._blobUrl);}}catch(_){}worker=null;}
- function rejectPending(error){for(const [id,p] of pending){pending.delete(id);p.reject(error);}}
- function createWorker(){
-  // Worker servi comme fichier normal depuis le même dépôt : pas de Blob URL.
-  const w=new Worker(new URL('./worker.js', location.href),{type:'module',name:'mon-cycle-qwen-worker'});
-  w.onmessage=e=>{const m=e.data||{};
-   if(m.type==='progress')report('Téléchargement du modèle avancé : '+m.file,Number.isFinite(m.progress)?m.progress:undefined,'Qwen2.5 0.5B quantifié : téléchargement conséquent (environ '+ESTIMATED_MB+' Mo). Utilise le Wi-Fi et garde cette page ouverte.');
-   else if(m.type==='status')report(m.message);
-   else if(m.type==='ready'){loaded=true;loading=false;lastError='';report('IA avancée Qwen2.5 prête 🌸 Les réponses sont maintenant générées sur cet appareil.');const b=$('mcGenerativeBtn');if(b){b.disabled=false;b.textContent='✓ IA avancée prête';}const p=pending.get('load');if(p){pending.delete('load');p.resolve(true);}}
-   else if(m.type==='answer'){const p=pending.get(m.id);if(p){pending.delete(m.id);p.resolve(m.result);}}
-   else if(m.type==='error'){lastError=m.message||'Erreur inconnue';const p=pending.get(m.id||'load');if(p){pending.delete(m.id||'load');p.reject(new Error(lastError));}else report('Erreur du modèle avancé.',undefined,lastError);}
-  };
-  w.onerror=e=>{lastError=(e&&e.message)||'Erreur Worker, CSP ou CORS.';loading=false;loaded=false;rejectPending(new Error(lastError));cleanupWorker();const b=$('mcGenerativeBtn');if(b){b.disabled=false;b.textContent='↻ Réessayer IA avancée';}report('Le navigateur a bloqué le moteur IA avancé. Vérifie les autorisations du site.',undefined,lastError);};
-  w.onmessageerror=()=>{lastError='Erreur de communication avec le moteur IA.';loading=false;loaded=false;rejectPending(new Error(lastError));cleanupWorker();const b=$('mcGenerativeBtn');if(b){b.disabled=false;b.textContent='↻ Réessayer IA avancée';}report('Impossible de communiquer avec le modèle.',undefined,lastError);};
-  return w;
+ function saveTouch(){
+  const cfg={vibration:$('touchVibration').checked,large:$('touchLarge').checked,reduceMotion:$('touchReduceMotion').checked};
+  try{localStorage.setItem(TOUCH_KEY,JSON.stringify(cfg))}catch(e){}
+  applyTouch();
  }
- function send(type,data){return new Promise((resolve,reject)=>{const id=type==='load'?'load':++requestId;pending.set(id,{resolve,reject});try{worker.postMessage({type,id,...data});}catch(err){pending.delete(id);reject(err);}});}
- async function downloadAndLoad(){
-  if(loaded){report('IA avancée Qwen2.5 déjà prête 🌸');return;}if(loading)return;
-  const check=deviceCheck();if(!check.ok){report(check.reason);return;}
-  if(navigator.onLine===false){report('Internet est nécessaire pour le premier téléchargement du modèle avancé. Après téléchargement et mise en cache, il pourra être utilisé hors ligne si le navigateur conserve les fichiers.');return;}
-  loading=true;const btn=$('mcGenerativeBtn');if(btn){btn.disabled=true;btn.textContent='⏳ Chargement…';}
-  const warning=check.ram&&check.ram<6?'Attention : ce téléphone peut manquer de mémoire pour Qwen2.5. Le traitement est isolé pour limiter les ralentissements, mais ferme les autres applications.':'';
-  report('Préparation de Qwen2.5 0.5B…',undefined,'Le modèle avancé est plus lourd que la version légère (environ '+ESTIMATED_MB+' Mo). '+warning);
-  try{if(!worker)worker=createWorker();await send('load',{});}
-  catch(err){lastError=(err&&err.message)||String(err);loading=false;loaded=false;cleanupWorker();rejectPending(new Error(lastError));report('Le modèle avancé n’a pas pu être téléchargé ou initialisé. Le chat local de secours reste disponible.',undefined,lastError+' — Vérifie le réseau, l’espace libre et réessaie.');if(btn){btn.disabled=false;btn.textContent='↻ Réessayer IA avancée';}}
+ ['touchVibration','touchLarge','touchReduceMotion'].forEach(id=>$(id).addEventListener('change',saveTouch));
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button,.tab,[role="button"]');if(!b)return;
+  let cfg={};try{cfg=JSON.parse(localStorage.getItem(TOUCH_KEY)||'{}')}catch(e){}
+  if(cfg.vibration&&navigator.vibrate)navigator.vibrate(12);
+ });
+ function renderPhoto(){
+  let data='';try{data=localStorage.getItem(PHOTO_KEY)||''}catch(e){}
+  const targets=[$('profilePhotoPreview'),document.querySelector('header .avatar'),document.querySelector('#accountLoggedIn .big-avatar')].filter(Boolean);
+  targets.forEach(el=>{if(data){el.innerHTML='<img alt="Photo de profil" src="'+data+'">';}else{el.textContent=el.id==='profilePhotoPreview'?'🌸':(el.classList.contains('big-avatar')?'🌸':'♡');}});
  }
- function chatContext(question){
-  const chat=$('chat'),messages=[];
-  if(chat){const nodes=[...chat.querySelectorAll('.assistant-msg.user,.assistant-msg.bot')].slice(-8);for(const node of nodes){const content=(node.innerText||node.textContent||'').trim().slice(0,700);if(content)messages.push({role:node.classList.contains('user')?'user':'assistant',content});}}
-  if(!messages.length||messages[messages.length-1].role!=='user')messages.push({role:'user',content:question});return messages;
- }
- async function generate(question){
-  const messages=[{role:'system',content:'Tu es l’assistante intelligente de Mon Cycle. Tu réponds en français naturel, simple, chaleureux et attentif. Comprends les réponses courtes en tenant compte du contexte récent. Aide à utiliser l’application et réponds aux questions générales sur le cycle menstruel, le bien-être, le sport et la santé. Sois précise sans inventer. Ne pose pas de diagnostic et ne prescris pas de médicaments. En cas de symptôme inquiétant, conseille de consulter un professionnel de santé. Réponds de façon concise sauf si des détails sont demandés.'},...chatContext(question)];
-  const result=await send('generate',{messages});let out='';
-  if(Array.isArray(result)&&result[0]){const r=result[0];if(typeof r.generated_text==='string')out=r.generated_text;else if(Array.isArray(r.generated_text)){const last=r.generated_text[r.generated_text.length-1];out=last&&typeof last.content==='string'?last.content:'';}}
-  out=String(out||'').trim();const last=messages[messages.length-1];if(last&&out.startsWith(last.content))out=out.slice(last.content.length).trim();return out||'Je n’ai pas réussi à formuler une réponse cette fois. Peux-tu reformuler ta question ?';
- }
- const previous=window.askAssistant;
- if(typeof previous==='function')window.askAssistant=async function(q){if(loaded&&worker){try{return {text:await generate(String(q||'')),src:'local-model-advanced',support:false};}catch(err){report('Le modèle avancé a rencontré une erreur. Le moteur local de secours reprend la main.',undefined,(err&&err.message)||String(err));}}return previous.call(this,q);};
- window.MonCycleGenerativeAI={model:MODEL_ID,estimatedDownloadMB:ESTIMATED_MB,isLoaded:()=>loaded,isLoading:()=>loading,load:downloadAndLoad,deviceCheck,lastError:()=>lastError,reset:()=>{cleanupWorker();rejectPending(new Error('Moteur réinitialisé.'));loaded=false;loading=false;}};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureUI);else ensureUI();
+ window.removeProfilePhoto=function(){try{localStorage.removeItem(PHOTO_KEY)}catch(e){}renderPhoto();if(typeof toast==='function')toast('Photo de profil retirée.');};
+ $('profilePhotoInput').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){if(typeof toast==='function')toast('Choisis un fichier image.');return;}
+  const reader=new FileReader();reader.onload=()=>{
+   const img=new Image();img.onload=()=>{
+    const canvas=document.createElement('canvas'),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+    canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL('image/jpeg',.78);
+    try{localStorage.setItem(PHOTO_KEY,data);renderPhoto();if(typeof toast==='function')toast('Photo de profil enregistrée.');}
+    catch(err){if(typeof toast==='function')toast('Espace de stockage insuffisant pour cette photo.');}
+   };img.src=reader.result;
+  };reader.readAsDataURL(file);e.target.value='';
+ });
+ // Keep the assistant's lightweight knowledge available offline and add help for the new controls.
+ const extra=[
+  {id:'profil-photo',questions:['comment mettre une photo de profil','changer ma photo','photo de profil'],answer:'Ouvre Profil, puis la rubrique Photo de profil et appuie sur Choisir une photo. Elle est enregistrée sur cet appareil.'},
+  {id:'notifications-profil',questions:['comment activer les notifications','autorisation notification','notifications android'],answer:'Dans Profil, ouvre Notifications et rappels puis appuie sur Activer les notifications. Chrome affiche la demande d’autorisation. Si elle a déjà été refusée, ouvre les paramètres du site dans Chrome et autorise les notifications.'},
+  {id:'confort-tactile',questions:['agrandir les boutons','vibration tactile','confort ecran tactile'],answer:'Dans Profil, ouvre Confort de l’écran tactile. Tu peux activer les boutons plus grands, la petite vibration si ton appareil la prend en charge, et la réduction des animations.'},
+  {id:'guide-application',questions:['comment utiliser application','guide de l application','visite guidee'],answer:'Le guide présente l’accueil, le journal du cycle, le calendrier, les statistiques, l’assistant local, le journal intime et le profil. Ouvre Profil et appuie sur Revoir le guide.'}
+ ];
+ try{if(Array.isArray(window.GENERAL_KNOWLEDGE)){const known=new Set(window.GENERAL_KNOWLEDGE.map(x=>x&&x.id));extra.forEach(x=>{if(!known.has(x.id))window.GENERAL_KNOWLEDGE.push({...x,source:'Guide local Mon Cycle'});});}}catch(e){}
+ window.openMonCycleGuide=openGuide;
+ const profileTile=$('profilePhotoTile');
+ const guideTile=document.createElement('div');guideTile.className='tile';guideTile.innerHTML='<h3>📘 Guide de l’application</h3><p class="muted">Revoir la visite guidée et les explications des principales fonctionnalités.</p><button class="btn secondary" type="button" style="width:100%" id="mcReviewGuide">Revoir le guide</button>';
+ const grid=document.querySelector('#profile .profile-grid');if(grid)grid.appendChild(guideTile);
+ $('mcReviewGuide').addEventListener('click',openGuide);
+ // Hide local assistant status messages after five seconds.
+ const status=$('offlineModelStatus');
+ if(status&&window.MutationObserver){const observer=new MutationObserver(()=>{if(timer)clearTimeout(timer);status.hidden=false;timer=setTimeout(()=>{status.hidden=true},5000)});observer.observe(status,{childList:true,subtree:true,characterData:true});}
+ applyTouch();renderPhoto();
+ try{if(!localStorage.getItem(GUIDE_KEY))setTimeout(openGuide,900)}catch(e){}
+ // A newly completed registration should also offer the tour if it has not been seen.
+ if(typeof window.doSignup==='function'){const signup=window.doSignup;window.doSignup=async function(){await signup.apply(this,arguments);try{if(localStorage.getItem(sessionKey())&&!localStorage.getItem(GUIDE_KEY))openGuide()}catch(e){}}}
 })();
 </script>
 
