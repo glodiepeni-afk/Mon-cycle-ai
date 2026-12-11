@@ -68,6 +68,63 @@
   if(/(remplis.*(serviette|tampon|protection).*(heure|rapid)|saigne.*beaucoup.*vertige|hemorrag)/.test(t))return bank.find(x=>x[0]==='urgent-bleeding')[2];
   return null;
  }
+
+ // Exemples de formulations naturelles, familières et indirectes pour mieux comprendre les demandes.
+ const examples={
+ 'cycle-definition':['explique moi comment marchent les regles','c est quoi exactement un cycle','pourquoi le corps fait les regles'],
+ 'hormones':['les hormones font quoi pendant le mois','quelle hormone provoque les regles','est ce que les hormones jouent sur mon corps'],
+ 'phases':['que se passe t il apres mes regles','quelles sont les etapes du cycle','que devient le corps avant les prochaines regles'],
+ 'cycle-length':['combien de jours doit durer mon cycle','mes regles reviennent tous les 24 jours est ce normal','mon cycle a change de duree'],
+ 'irregular-causes':['pourquoi mes dates changent chaque mois','un mois tot un mois tard','qu est ce qui perturbe mes menstruations'],
+ 'late-period':['mes regles auraient deja du arriver','je devais etre reglee mais rien','pourquoi je suis en retard de quelques jours'],
+ 'amenorrhea':['cela fait longtemps que je ne suis plus reglee','plusieurs mois sans menstruations','mes regles ont completement disparu'],
+ 'ovulation':['comment savoir si mon ovule est sorti','comment reconnaitre le moment ou j ovule','est ce que je peux sentir mon ovulation'],
+ 'fertile-window':['quels jours le risque de grossesse est eleve','a quel moment suis je fertile','peut on tomber enceinte juste avant les regles'],
+ 'cervical-mucus':['j ai des pertes comme du blanc d oeuf','mes pertes sont gluantes et transparentes','pourquoi mes pertes changent de texture'],
+ 'spotting':['quelques gouttes de sang entre deux cycles','je saigne alors que je ne suis pas reglee','pourquoi je vois du sang apres un rapport'],
+ 'cramps-cause':['pourquoi mon ventre se contracte quand je suis reglee','mal au bas ventre pendant mes menstruations','d ou viennent les spasmes du ventre'],
+ 'cramps-relief':['comment calmer le mal de ventre des regles','que puis je faire pour avoir moins mal','une astuce pour les crampes menstruelles'],
+ 'endometriosis':['mes regles sont si douloureuses que je ne peux rien faire','mal pendant les rapports','j ai mal au bassin meme hors des regles'],
+ 'adenomyosis':['on m a parle d adenomyose c est quoi','mes regles sont longues et tres douloureuses'],
+ 'pcos':['cycles espaces et beaucoup de boutons','pourquoi j ai des poils et mes regles sont irregulieres','comment savoir si jai le sopk'],
+ 'thyroid':['un probleme de thyroide peut il decaler mes regles','fatigue et cycle irregulier est ce lie'],
+ 'fibroids':['est ce qu un fibrome peut faire saigner beaucoup','on a trouve un fibrome dans mon uterus'],
+ 'heavy-bleeding':['je change de serviette tout le temps','mes protections debordent rapidement','je perds beaucoup trop de sang'],
+ 'anemia':['je suis tres fatiguee apres mes regles','perdre du sang peut donner des vertiges','comment savoir si jai une anemie'],
+ 'pms':['je deviens irritable avant mes regles','mes seins gonflent avant les menstruations','je suis fatiguee quelques jours avant'],
+ 'pmdd':['avant mes regles je me sens vraiment au plus mal','mes emotions deviennent ingerables avant les menstruations'],
+ 'mood-cycle':['pourquoi mon humeur change selon le mois','je pleure facilement avant mes regles','le cycle peut il jouer sur mes emotions'],
+ 'vaginal-discharge':['mes pertes sentent mauvais','mes pertes ont une couleur inhabituelle','mes pertes me grattent'],
+ 'vaginal-hygiene':['faut il laver l interieur du vagin','comment faire sa toilette intime','quel produit utiliser pour la partie intime'],
+ 'infection':['ca me brule quand je fais pipi et j ai des pertes','comment savoir si jai une infection intime','peut on avoir une ist sans symptome'],
+ 'pregnancy-test':['au bout de combien de temps le test detecte une grossesse','mon test est negatif mais je suis en retard','quand faire un test apres un rapport'],
+ 'pregnancy-risk':['peut on tomber enceinte pendant les regles','le rapport etait sans protection dois je m inquieter','est ce possible de tomber enceinte hors periode fertile'],
+ 'emergency-contraception':['le preservatif a craque hier que faire','j ai eu un rapport non protege hier','comment eviter une grossesse apres un rapport'],
+ 'contraception':['quelle methode pour ne pas tomber enceinte','est ce que le sterilet change les regles','quelle contraception protege aussi des infections'],
+ 'missed-pill':['j ai pris ma pilule en retard','j ai oublie un comprime hier','suis je protegee apres un oubli de pilule'],
+ 'puberty':['a quel age arrivent les premieres menstruations','je viens d avoir mes premieres regles','pourquoi mes cycles sont irreguliers depuis mes premieres regles'],
+ 'menopause':['mes regles deviennent irregulieres avec l age','pourquoi jai des bouffees de chaleur','comment savoir si je commence la menopause'],
+ 'postpartum':['quand les regles reviennent apres bebe','j allaite et je ne suis pas reglee','peut on ovuler avant le retour des regles'],
+ 'exercise':['est ce mauvais de faire du sport quand on est reglee','quel exercice faire avec des crampes'],
+ 'nutrition':['que manger quand on perd beaucoup de sang','quels aliments apportent du fer'],
+ 'sleep-stress':['j ai eu beaucoup de stress et mes regles sont en retard','le manque de sommeil peut il perturber le cycle'],
+ 'cycle-app-limit':['est ce que l application sait exactement quand j ovule','puis je me fier aux dates fertiles affichees'],
+ 'urgent-pain':['douleur tres forte d un cote du bas ventre','je vais tomber dans les pommes et jai mal au ventre','douleur soudaine et grossesse possible'],
+ 'urgent-bleeding':['je remplis une serviette en moins d une heure','je saigne beaucoup et jai la tete qui tourne'],
+ 'health-appointment':['que dire au gynecologue','comment expliquer mes douleurs au medecin','que noter avant une consultation'],
+ 'privacy-health':['est ce que je dois donner mon nom pour poser une question','puis je parler sans donner mes informations personnelles']
+ };
+ function exampleMatch(t){
+  const words=s=>normText(s).split(' ').filter(w=>w.length>2);
+  const input=words(t); if(input.length<2)return null;
+  let best=null,bestScore=0;
+  for(const [id,phrases] of Object.entries(examples))for(const phrase of phrases){
+   const p=words(phrase),hits=p.filter(w=>input.includes(w)).length;
+   const score=hits/Math.max(2,Math.min(input.length,p.length));
+   if(hits>=2&&score>bestScore){bestScore=score;best=id;}
+  }
+  return bestScore>=0.48?best:null;
+ }
  function lookup(raw){
   const t=normText(raw);if(!t)return null;
   try{
@@ -77,7 +134,7 @@
     if(best&&best.answer)return best.answer+profileHint(t);
    }
   }catch(e){}
-  // Repli lexical explicite : couvre aussi les formulations courtes et les fautes courantes.
+  const exampleId=exampleMatch(t);\n  if(exampleId){const matched=bank.find(x=>x[0]===exampleId);if(matched)return matched[2]+profileHint(t)}\n  // Repli lexical explicite : couvre aussi les formulations courtes et les fautes courantes.
   const rules=[
    [/sopk|polykyst|ovaires polykyst/, 'pcos'],[/endometriose/, 'endometriosis'],[/adenomyose/, 'adenomyosis'],[/fibrome/, 'fibroids'],[/thyroide/, 'thyroid'],[/menopause|perimenopause|bouffee de chaleur/, 'menopause'],[/premiere regle|premieres regles|adolescente|puberte/, 'puberty'],[/ovulation|ovule|glaire cervicale|glaire transparente/, 'ovulation'],[/periode fertile|jours fertiles|tomber enceinte/, 'fertile-window'],[/retard.*regle|regle.*retard/, 'late-period'],[/irregulier|irreguliere|cycle decale|cycle deregle/, 'irregular-causes'],[/douleur.*regle|crampe/, 'cramps-cause'],[/perte.*blanche|perte vaginale|demangeaison|brulure vaginale/, 'vaginal-discharge'],[/test.*grossesse|grossesse.*test/, 'pregnancy-test'],[/contraception|pilule|sterilet|implant/, 'contraception'],[/sport.*regle|regle.*sport|exercice.*cycle/, 'exercise'],[/stress.*cycle|sommeil.*regle/, 'sleep-stress']
   ];
@@ -95,5 +152,5 @@
   }
   return {text:'Je veux bien t’aider. Peux-tu me décrire ce que tu veux comprendre, depuis quand cela se produit et ce que tu ressens ? Tu peux rester générale et ne partager que ce qui te met à l’aise. Je ne poserai pas de diagnostic, mais je peux t’expliquer les causes possibles et les prochaines étapes.',src:'local-health',support:false};
  };
- window.MonCycleHealthKnowledge={version:'3.0',topics:bank.length,offline:true,domains:['cycle','hormones','ovulation','fertilite','douleurs','SOPK','endometriose','saignements','sante vaginale','contraception','grossesse','menopause','bien-etre'],sourceBasis:['OMS','NHS','NICHD']};
+ window.MonCycleHealthKnowledge={version:'3.1',topics:bank.length,examplePhrases:Object.values(examples).reduce((n,a)=>n+a.length,0),offline:true,domains:['cycle','hormones','ovulation','fertilite','douleurs','SOPK','endometriose','saignements','sante vaginale','contraception','grossesse','menopause','bien-etre'],sourceBasis:['OMS','NHS','NICHD']};
 })();
