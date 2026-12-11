@@ -61,7 +61,7 @@
   window.fetch=function(resource,init){
    try{
     const url=typeof resource==='string'?resource:(resource&&resource.url)||'';
-    if(init&&typeof init.body==='string'&&/\\/api/assistant|mon-cycle-assistant-api/.test(url)){
+    if(init&&typeof init.body==='string'&&/\/api\/assistant|mon-cycle-assistant-api/.test(url)){
      const payload=JSON.parse(init.body),memory=memoryPrompt();
      if(memory){
       payload.userMemory=memory;
