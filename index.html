@@ -257,9 +257,10 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 <section id="home" class="view active">
 <div class="home-profile-card" id="homeProfileCard">
  <span id="hello" hidden></span>
- <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div><span id="hello" hidden></span>
+ 
+ <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div>
  <div class="home-profile-copy"><div class="home-profile-greeting" id="homeProfileGreeting">Bienvenue 🌸</div><div class="home-profile-name" id="homeProfileName">Ton espace personnel</div><div class="home-profile-sub" id="homeProfileSub">Ravie de te retrouver aujourd’hui.</div></div>
- <button class="home-profile-edit" type="button" onclick="show('profile')" aria-label="Modifier mon profil">✎</button>
+ <button class="home-profile-edit" type="button" onclick="show('profile-photo')" aria-label="Modifier ma photo de profil">✎</button>
 </div>
 <div class="app-cover"><div><strong>Prends soin de toi</strong><span>Ton corps, ton rythme, ton espace.</span></div></div>
 <div class="card hero"><div class="eyebrow" id="phaseLabel">Ton cycle</div><div class="big" id="cycleStatus">Commence ici</div><div class="muted" id="cycleHint">Ajoute la date de début de tes dernières règles pour personnaliser ton calendrier.</div><div class="pills"><span class="pill" id="cycleLengthPill">Cycle : 28 jours (par défaut)</span><span class="pill" id="periodLengthPill">Règles : 5 jours</span></div></div>
@@ -383,17 +384,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
  </div>
  <p id="accountError" class="muted" role="alert"></p>
 </div>
-<div class="tile" id="profilePhotoTile"><h3>🖼️ Photo de profil</h3>
-  <div class="row" style="justify-content:flex-start;gap:12px">
-   <div id="profilePhotoPreview" class="big-avatar" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#fff0f6;display:grid;place-items:center;font-size:28px">🌸</div>
-   <div class="muted">Choisis une photo depuis ton téléphone. Elle restera enregistrée sur cet appareil.</div>
-  </div>
-  <input id="profilePhotoInput" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Sélectionner une photo dans la galerie">
-  <input id="profileFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.heic,image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Sélectionner une image dans les fichiers">
-  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">🖼️ Choisir depuis mes Photos</button>
-  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="document.getElementById('profileFileInput').click()">📁 Parcourir les Fichiers du téléphone</button>
-  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="removeProfilePhoto()">Retirer la photo</button>
- </div>
+
  <div class="tile" id="touchSettingsTile"><h3>👆 Confort de l’écran tactile</h3>
   <label style="display:flex;align-items:center;gap:10px"><input id="touchVibration" type="checkbox" style="width:auto;margin:5px 0"> Petite vibration au toucher</label>
   <label style="display:flex;align-items:center;gap:10px"><input id="touchLarge" type="checkbox" style="width:auto;margin:5px 0"> Agrandir les boutons et zones tactiles</label>
@@ -465,6 +456,23 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
  <div class="company-addr">33 Rue Saint Martin, Nkombo Brazzaville — Congo 🇨🇬</div>
 </div>
 </section>
+<section id="profile-photo" class="view">
+ <div class="row" style="justify-content:space-between;align-items:center">
+  <button class="btn secondary" type="button" onclick="show('home')">← Accueil</button>
+  <div class="eyebrow">Mon espace personnel</div>
+ </div>
+ <div class="card" style="text-align:center">
+  <h2>🖼️ Ma photo de profil</h2>
+  <p class="muted">Choisis une image dans la galerie ou dans les fichiers de ton téléphone. Elle sera utilisée sur l’écran d’accueil et dans ton profil.</p>
+  <div id="profilePhotoPreview" class="big-avatar" style="width:112px;height:112px;margin:16px auto;border-radius:50%;overflow:hidden;background:#fff0f6;display:grid;place-items:center;font-size:42px">🌸</div>
+  <input id="profilePhotoInput" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Sélectionner une photo dans la galerie">
+  <input id="profileFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.heic,image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Sélectionner une image dans les fichiers">
+  <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="document.getElementById('profilePhotoInput').click()">🖼️ Choisir depuis mes Photos</button>
+  <button class="btn secondary" style="width:100%;margin-top:8px" type="button" onclick="document.getElementById('profileFileInput').click()">📁 Parcourir les Fichiers du téléphone</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="removeProfilePhoto()">Retirer la photo</button>
+ </div>
+</section>
+
 </main>
 <nav class="tabs"><button class="tab active" data-view="home" onclick="show('home')"><strong>⌂</strong>Accueil</button><button class="tab" data-view="calendar" onclick="show('calendar')"><strong>▦</strong>Calendrier</button><button class="tab" data-view="log" onclick="show('log')"><strong>＋</strong>Journal</button><button class="tab" data-view="insights" onclick="show('insights')"><strong>♡</strong>Stats</button><button class="tab" data-view="diary" onclick="show('diary')"><strong>🔒</strong>Intime</button><button class="tab" data-view="assistant" onclick="show('assistant')"><strong>✧</strong>Assistant</button><button class="tab" data-view="private" onclick="show('private')"><strong>◉</strong>Privé</button>
 <button class="tab" data-view="profile" onclick="show('profile')"><strong>☺</strong>Profil</button></nav>
