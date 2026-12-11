@@ -29,7 +29,6 @@
   let group=v.endsWith('er')?'er':v.endsWith('ir')?'ir':v.endsWith('re')?'re':null;if(!group)return null;
   let stem=v.slice(0,-2), e=endings[group][tense];
   if(tense==='futur')stem=v;
-  if(group==='ir'&&tense==='present')stem+='iss';
   return e.map(x=>stem+x);
  }
  const grammar=[
@@ -86,7 +85,7 @@
   return null;
  }
  function grammarAnswer(q){
-  for(const g of grammar)if(g.keys.some(k=>q.includes(norm(k))))return g.a;
+  if(!/conjugue|conjugaison|conjuguer/.test(q))for(const g of grammar)if(g.keys.some(k=>q.includes(norm(k))))return g.a;
   const tense=q.includes('imparfait')?'imparfait':q.includes('futur')?'futur':q.includes('passe compose')?'passe compose':'present';
   const match=q.match(/(?:conjugue|conjugaison de|conjuguer)\s+(?:le verbe\s+)?([a-zà-ÿ-]+)/i);
   if(match){
