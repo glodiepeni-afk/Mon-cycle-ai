@@ -331,7 +331,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="chat-disclaimer">Je prends en compte le fil de notre discussion et les informations que tu partages. Mes réponses peuvent comporter des erreurs : pour une urgence ou un diagnostic, adresse-toi à un professionnel de santé.</div>
 </div>
 </section>
-<section id="diary" class="view">
+<section id="private-hub" class="view">
+<div class="card">
+ <div class="eyebrow">Protection personnelle</div><h2>🔐 Mes espaces sécurisés</h2>
+ <p class="muted">Choisis l’espace que tu souhaites ouvrir. Chacun possède son propre code secret et ses données restent séparées.</p>
+ <button class="btn" style="width:100%;margin:10px 0" onclick="show('diary')">📖 Ouvrir le journal intime</button>
+ <button class="btn secondary" style="width:100%;margin:10px 0" onclick="show('private')">🔒 Ouvrir la partie privée</button>
+</div>
+</section>
+<section id="diary" class="view"><div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="show('private-hub')">← Retour aux espaces sécurisés</button></div>
+
 <div class="card">
  <div class="row"><div><div class="eyebrow">Espace privé</div><h2>🔐 Mon journal intime</h2></div><span class="pill">Chiffré sur cet appareil</span></div>
  <p class="muted">Un endroit personnel pour écrire tes pensées, tes émotions et ce que tu souhaites garder pour toi.</p>
@@ -357,6 +366,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 </section>
 <section id="private" class="view">
+<div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="show('private-hub')">← Retour aux espaces sécurisés</button></div>
+
 <div class="card" id="encLocked">
  <div class="eyebrow">Espace privé</div>
  <div class="lock-icon">🔒</div><h2 id="encLockTitle">Créer ton code privé</h2>
@@ -503,7 +514,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </section>
 
 </main>
-<nav class="tabs"><button class="tab active" data-view="home" onclick="show('home')"><strong>⌂</strong>Accueil</button><button class="tab" data-view="calendar" onclick="show('calendar')"><strong>▦</strong>Calendrier</button><button class="tab" data-view="log" onclick="show('log')"><strong>＋</strong>Journal</button><button class="tab" data-view="insights" onclick="show('insights')"><strong>♡</strong>Stats</button><button class="tab" data-view="diary" onclick="show('diary')"><strong>🔒</strong>Intime</button><button class="tab" data-view="assistant" onclick="show('assistant')"><strong>✧</strong>Assistant</button><button class="tab" data-view="private" onclick="show('private')"><strong>◉</strong>Privé</button>
+<nav class="tabs"><button class="tab active" data-view="home" onclick="show('home')"><strong>⌂</strong>Accueil</button><button class="tab" data-view="calendar" onclick="show('calendar')"><strong>▦</strong>Calendrier</button><button class="tab" data-view="log" onclick="show('log')"><strong>＋</strong>Journal</button><button class="tab" data-view="insights" onclick="show('insights')"><strong>♡</strong>Stats</button><button class="tab" data-view="private-hub" onclick="show('private-hub')"><strong>🔐</strong>Espace privé</button><button class="tab" data-view="assistant" onclick="show('assistant')"><strong>✧</strong>Assistant</button>
 <button class="tab" data-view="profile" onclick="show('profile')"><strong>☺</strong>Profil</button></nav>
 <script>
 const KEY='mon-cycle-v1', symptomsList=['Crampes','Mal de tête','Fatigue','Ballonnements','Seins sensibles','Acné','Mal de dos','Nausées','Envies alimentaires','Troubles du sommeil','Douleurs intenses','Saignements abondants'];
@@ -512,7 +523,7 @@ const $=id=>document.getElementById(id), iso=d=>{let x=new Date(d);return new Da
 function save(){localStorage.setItem(KEY,JSON.stringify(data));if(typeof syncAccountData==='function')syncAccountData()}
 function starts(){let dates=[...new Set(data.entries.filter(e=>e&&e.flow&&e.flow!=='none'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>e.date))].sort();return dates.filter((d,i,a)=>i===0||diff(a[i-1],d)>1)}
 function lastStart(){let s=starts().filter(d=>d<=iso(new Date()));return s[s.length-1]}
-function show(v){try{const cur=document.querySelector('.view.active');if(cur&&cur.id==='assistant'&&v!=='assistant')archiveChat()}catch(e){}try{if(v!=='private'&&encUnlocked)encLock()}catch(e){}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='calendar')renderCalendar();if(v==='insights')renderStats();if(v==='log')renderEntries();if(v==='diary'&&!diaryUnlocked)diaryRenderLock();window.scrollTo(0,0)}
+function show(v){try{const cur=document.querySelector('.view.active');if(cur&&cur.id==='assistant'&&v!=='assistant')archiveChat()}catch(e){}try{if(v!=='private'&&encUnlocked)encLock();if(v!=='diary'&&diaryUnlocked)diaryLock()}catch(e){}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='calendar')renderCalendar();if(v==='insights')renderStats();if(v==='log')renderEntries();if(v==='diary'&&!diaryUnlocked)diaryRenderLock();if(v==='private'&&!encUnlocked)encRenderLock();window.scrollTo(0,0)}
 function phaseInfo(){let last=lastStart();if(!last)return null;let elapsed=Math.max(0,diff(last,iso(new Date()))),cycles=Math.floor(elapsed/data.cycle),currentStart=add(last,cycles*data.cycle),day=(elapsed%data.cycle)+1,next=add(currentStart,data.cycle);return {last:currentStart,day,next,ov:add(currentStart,Math.max(1,data.cycle-14)),fertileStart:add(currentStart,Math.max(1,data.cycle-19)),fertileEnd:add(currentStart,Math.max(1,data.cycle-12))}}
 function renderHome(){let p=phaseInfo();$('cycleLengthPill').textContent='Cycle : '+data.cycle+' jours';$('periodLengthPill').textContent='Règles : '+data.period+' jours';$('avgCycle').textContent=data.cycle+' j';$('avgPeriod').textContent=data.period+' j';if(!p){$('phaseLabel').textContent='Bienvenue';$('cycleStatus').textContent='Ton espace à toi';$('cycleHint').textContent='Ajoute la date de début de tes dernières règles dans le journal pour commencer.';$('nextDays').textContent='—';$('cycleDay').textContent='—'}else{$('phaseLabel').textContent=p.day<=data.period?'Période estimée des règles':'Suivi de ton cycle';$('cycleStatus').textContent='Jour '+p.day;$('cycleHint').textContent='Prochaines règles estimées autour du '+new Date(p.next+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'.';$('nextDays').textContent=Math.max(0,diff(iso(new Date()),p.next));$('cycleDay').textContent=p.day+' / '+data.cycle} $('miniCalendar').textContent=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+' · consulte ton calendrier pour voir les jours estimés.'}
 function renderCalendar(){let y=shown.getFullYear(),m=shown.getMonth();$('monthTitle').textContent=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';for(let d=1;d<=days;d++){let date=iso(new Date(y,m,d)),cls='day';if(date===iso(new Date()))cls+=' today';if(date===selectedDate)cls+=' selected';const ph=phaseOfDay(date);if(ph)cls+=' '+ph;html+=`<button class="${cls}" onclick="selectDay('${date}')">${d}</button>`}$('calendarGrid').innerHTML=html;$('cycleInput').value=data.cycle;$('periodInput').value=data.period}
@@ -1136,7 +1147,7 @@ async function encDelete(id){
  try{await encPersist();encRenderList()}
  catch(e){encEntries=old;encRenderList();$('encSaveMsg').textContent='Suppression impossible : '+e.message}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&encUnlocked)encLock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(encUnlocked)encLock();if(diaryUnlocked)diaryLock()}});
 encRenderLock();refreshPrefsUI();refreshSupportLabel();verifySession();
 
 
