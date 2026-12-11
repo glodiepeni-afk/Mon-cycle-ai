@@ -278,6 +278,112 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #assistant .messenger-shell{max-width:780px;width:100%;margin:0 auto}
 }
 </style>
+
+<style id="mc-premium-refresh">
+/* Identité visuelle premium — Mon Cycle */
+:root{
+ --pink:#b94f83;--pink2:#e58bb2;--pale:#fff0f6;--lav:#f0eaff;
+ --ink:#302536;--muted:#817382;--line:#eee2eb;--green:#438b76;
+ --shadow:0 14px 38px rgba(82,42,69,.085);
+}
+html{scroll-behavior:smooth;background:#fbf8fc}
+body{
+ background:
+ radial-gradient(ellipse at 8% 0%,rgba(246,205,225,.45),transparent 35%),
+ radial-gradient(ellipse at 100% 16%,rgba(220,211,250,.42),transparent 32%),
+ linear-gradient(180deg,#fffafd 0%,#f8f6fc 58%,#fbf9fc 100%);
+ color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ letter-spacing:-.012em;-webkit-font-smoothing:antialiased;
+}
+header{
+ position:relative;isolation:isolate;overflow:hidden;
+ padding:calc(23px + env(safe-area-inset-top,0px)) 20px 22px;
+ background:linear-gradient(120deg,#8f3c70 0%,#bd5689 52%,#d77da8 100%);
+ border-radius:0 0 30px 30px;box-shadow:0 14px 34px rgba(132,55,99,.2);
+}
+header:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;border:1px solid #ffffff25;border-radius:50%;right:-78px;top:-130px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 50px #ffffff08}
+.brand{font-size:24px;font-weight:850;letter-spacing:-.7px}
+.sub{font-size:12px;letter-spacing:.02em}
+.avatar{border:1px solid #ffffff55;background:#ffffff20;backdrop-filter:blur(10px);border-radius:16px;box-shadow:inset 0 1px #ffffff30}
+main{max-width:820px;padding:18px 16px 28px}
+.greeting{font-size:14px;line-height:1.55;color:#817181;margin:7px 3px 16px}
+.card{
+ background:rgba(255,255,255,.92);border:1px solid rgba(235,220,232,.9);
+ border-radius:24px;padding:19px;margin:14px 0;
+ box-shadow:0 9px 28px rgba(73,43,67,.055),0 1px 2px rgba(73,43,67,.035);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:active{transform:scale(.995)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#fff3f8 58%,#f4f0ff 100%);border-color:#f0dce9}
+.hero:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-75px;top:-85px;background:linear-gradient(135deg,#f6d8e8aa,#e9e1ff88)}
+.eyebrow{font-size:10px;letter-spacing:1.45px;font-weight:800;color:#a34c7b}
+h1,h2,h3,h4{letter-spacing:-.035em;line-height:1.2}
+h2{font-size:21px}
+.big{font-size:clamp(34px,8vw,46px);font-weight:850;letter-spacing:-1.8px;background:linear-gradient(110deg,#a74378,#d16d9d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.muted{color:#837687;line-height:1.55}
+.pill,.badge,.tag{border-radius:999px}
+.btn,button.btn{
+ min-height:44px;border:1px solid transparent;border-radius:15px;padding:11px 16px;
+ background:linear-gradient(120deg,#a84678,#ca6697);color:#fff;font-weight:750;
+ box-shadow:0 6px 15px rgba(169,70,120,.18);
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.btn:active,button:active{transform:scale(.975)}
+.btn.secondary{background:linear-gradient(120deg,#f7eaf2,#f0eaff);color:#754365;border-color:#eddae8;box-shadow:none}
+.btn.ghost{background:#fff;color:#8f4d75;border:1px solid #ecdce8;box-shadow:none}
+button:not(.btn):not(.tab):not(.icon-btn){transition:transform .18s ease,filter .18s ease}
+input,select,textarea{
+ border:1px solid #e9dce8!important;border-radius:14px!important;
+ background:#fff!important;color:#352938!important;
+ box-shadow:inset 0 1px 2px rgba(50,30,50,.025);
+ padding:12px 14px!important;transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{
+ outline:none!important;border-color:#ca79a2!important;
+ box-shadow:0 0 0 4px rgba(190,91,143,.12)!important;
+}
+label{font-size:12px;font-weight:750;color:#705c70;margin:12px 0 6px}
+.tab{
+ min-height:58px!important;border-radius:16px!important;color:#857788!important;
+ font-weight:650!important;transition:all .2s ease;
+}
+.tab.active{color:#a44778!important;background:linear-gradient(135deg,#fff0f6,#f1eaff)!important;box-shadow:inset 0 0 0 1px #f0dce9,0 4px 12px #7543650c}
+.tabs{
+ background:rgba(255,255,255,.92)!important;border-top:1px solid #eee3ed!important;
+ box-shadow:0 -10px 32px rgba(72,42,68,.07)!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ padding:8px 7px calc(8px + env(safe-area-inset-bottom,0px))!important;
+}
+.home-profile-card{
+ background:linear-gradient(115deg,#fff0f6 0%,#fff 55%,#f1edff 100%);
+ border:1px solid #efdce9;box-shadow:0 10px 26px rgba(108,57,91,.08);
+ border-radius:24px;padding:18px;
+}
+.home-profile-photo{border:3px solid white;box-shadow:0 5px 18px #a34b7826}
+.home-profile-name{letter-spacing:-.5px}
+.lock-icon{filter:drop-shadow(0 5px 8px #a34b7822)}
+hr{border:0;border-top:1px solid #f0e5ef}
+:focus-visible{outline:3px solid #d995b8!important;outline-offset:3px}
+@media(hover:hover){
+ .card:hover{box-shadow:0 16px 38px rgba(73,43,67,.09);border-color:#e8d4e3}
+ .btn:hover{filter:brightness(1.045);box-shadow:0 9px 20px rgba(169,70,120,.23)}
+}
+@media(min-width:760px){
+ main{padding-top:24px}
+ .card{padding:22px}
+}
+@media(max-width:420px){
+ header{border-radius:0 0 25px 25px}
+ main{padding:13px 12px 24px}
+ .card{padding:16px;border-radius:21px}
+ .home-profile-card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .card,.btn,button{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
