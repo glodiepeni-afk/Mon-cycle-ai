@@ -61,14 +61,17 @@
   window.fetch=function(resource,init){
    try{
     const url=typeof resource==='string'?resource:(resource&&resource.url)||'';
-    if(init&&typeof init.body==='string'&&/\/api\/assistant|mon-cycle-assistant-api/.test(url)){
-     const payload=JSON.parse(init.body),memory=memoryPrompt();
-     if(memory){
+    if(init&&typeof init.body==='string'){
+     const payload=JSON.parse(init.body);
+     if(payload&&typeof payload.question==='string'&&Array.isArray(payload.messages)){
+      const memory=memoryPrompt();
+      if(memory){
       payload.userMemory=memory;
       payload.context=Object.assign({},payload.context||{},{userMemory:memory});
       payload.assistantGuidance=Object.assign({},payload.assistantGuidance||{},{personalMemory:'Utilise la mémoire personnelle ci-dessous uniquement lorsqu’elle est pertinente. Ce sont des déclarations de l’utilisateur, pas des vérités universelles. Respecte les demandes d’oubli.\\n'+memory});
       if(Array.isArray(payload.messages))payload.messages=[{role:'system',content:'Contexte personnel mémorisé, à utiliser avec discrétion :\\n'+memory},...payload.messages].slice(-26);
       init=Object.assign({},init,{body:JSON.stringify(payload)});
+      }
      }
     }
    }catch(e){}
