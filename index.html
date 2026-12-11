@@ -255,7 +255,11 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 <header><div class="top"><div><div class="brand">🌸 Mon Cycle</div><div class="sub">Mieux comprendre son corps, à son rythme.</div></div><div class="avatar" role="button" tabindex="0" title="Mon compte" onclick="show('profile')" style="cursor:pointer">♡</div></div></header>
 <main>
 <section id="home" class="view active">
-<div class="greeting" id="hello">Bienvenue dans ton espace bien-être.</div>
+<div class="home-profile-card" id="homeProfileCard">
+ <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div>
+ <div class="home-profile-copy"><div class="home-profile-greeting" id="homeProfileGreeting">Bienvenue 🌸</div><div class="home-profile-name" id="homeProfileName">Ton espace personnel</div><div class="home-profile-sub" id="homeProfileSub">Ravie de te retrouver aujourd’hui.</div></div>
+ <button class="home-profile-edit" type="button" onclick="show('profile')" aria-label="Modifier mon profil">✎</button>
+</div>
 <div class="app-cover"><div><strong>Prends soin de toi</strong><span>Ton corps, ton rythme, ton espace.</span></div></div>
 <div class="card hero"><div class="eyebrow" id="phaseLabel">Ton cycle</div><div class="big" id="cycleStatus">Commence ici</div><div class="muted" id="cycleHint">Ajoute la date de début de tes dernières règles pour personnaliser ton calendrier.</div><div class="pills"><span class="pill" id="cycleLengthPill">Cycle : 28 jours (par défaut)</span><span class="pill" id="periodLengthPill">Règles : 5 jours</span></div></div>
 <div class="grid"><div class="metric"><b id="nextDays">—</b><span>jours avant les prochaines règles*</span></div><div class="metric"><b id="cycleDay">—</b><span>jour estimé du cycle</span></div><div class="metric"><b id="avgCycle">28 j</b><span>durée moyenne du cycle</span></div><div class="metric"><b id="avgPeriod">5 j</b><span>durée des règles</span></div></div>
@@ -2473,6 +2477,47 @@ body.mc-reduce-motion *,body.mc-reduce-motion *::before,body.mc-reduce-motion *:
  try{if(!localStorage.getItem(GUIDE_KEY))setTimeout(openGuide,900)}catch(e){}
  // A newly completed registration should also offer the tour if it has not been seen.
  if(typeof window.doSignup==='function'){const signup=window.doSignup;window.doSignup=async function(){await signup.apply(this,arguments);try{if(localStorage.getItem(sessionKey())&&!localStorage.getItem(GUIDE_KEY))openGuide()}catch(e){}}}
+})();
+</script>
+
+
+<style id="mc-home-profile-card-style">
+.home-profile-card{display:flex;align-items:center;gap:14px;padding:17px;margin:4px 0 16px;border-radius:22px;background:linear-gradient(125deg,#fff1f7,#f7f0ff);border:1px solid #f0dce8;box-shadow:0 7px 22px rgba(111,55,85,.07);position:relative;overflow:hidden}
+.home-profile-photo{width:68px;height:68px;flex:0 0 68px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 2px 12px #a85b8426;font-size:29px;color:#a34b78}
+.home-profile-photo img{width:100%;height:100%;object-fit:cover}
+.home-profile-copy{min-width:0;flex:1}
+.home-profile-greeting{font-size:13px;color:#86516d;font-weight:600;margin-bottom:3px}
+.home-profile-name{font-size:20px;font-weight:800;color:#493344;line-height:1.25;overflow-wrap:anywhere}
+.home-profile-sub{font-size:12px;color:#8c7181;margin-top:5px}
+.home-profile-edit{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#fff9;color:#8c4b70;font-size:17px}
+@media(max-width:360px){.home-profile-card{padding:13px;gap:10px}.home-profile-photo{width:58px;height:58px;flex-basis:58px}.home-profile-name{font-size:18px}}
+</style>
+<script id="mc-home-profile-card-runtime">
+(function(){
+ const PHOTO_KEY='mon-cycle-profile-photo-v1';
+ function updateHomeProfile(){
+  const photo=document.getElementById('homeProfilePhoto');
+  const nameEl=document.getElementById('homeProfileName');
+  const greet=document.getElementById('homeProfileGreeting');
+  const sub=document.getElementById('homeProfileSub');
+  if(!photo||!nameEl||!greet||!sub)return;
+  let name='';try{name=typeof currentName==='function'?(currentName()||''):''}catch(e){}
+  let data='';try{data=localStorage.getItem(PHOTO_KEY)||''}catch(e){}
+  photo.innerHTML=data?'<img alt="Photo de profil" src="'+data+'">':'🌸';
+  nameEl.textContent=name||'Ton espace personnel';
+  const hour=new Date().getHours();
+  const salutation=hour<12?'Bonjour':hour<18?'Bon après-midi':'Bonsoir';
+  greet.textContent=name?salutation+' 🌸':'Bienvenue 🌸';
+  sub.textContent=name?'Ravie de te retrouver aujourd’hui.':'Crée ton profil pour personnaliser ton accueil.';
+ }
+ window.updateMonCycleHomeProfile=updateHomeProfile;
+ document.addEventListener('DOMContentLoaded',updateHomeProfile);
+ const prevRefresh=window.refreshAccountUI;
+ if(typeof prevRefresh==='function')window.refreshAccountUI=function(){const result=prevRefresh.apply(this,arguments);updateHomeProfile();return result};
+ const prevShow=window.show;
+ if(typeof prevShow==='function')window.show=function(view){const result=prevShow.apply(this,arguments);if(view==='home')updateHomeProfile();return result};
+ window.addEventListener('storage',e=>{if(e.key===PHOTO_KEY)updateHomeProfile()});
+ updateHomeProfile();
 })();
 </script>
 
