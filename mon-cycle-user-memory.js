@@ -14,6 +14,7 @@
   let type=null,value='';
   let x=raw.match(/^(?:je prefere|je prefererais|j aime mieux|je voudrais plutot)\s+(.{3,220})[.!?]*$/i);
   if(x){type='preferences';value='Préférence : '+x[1].trim()}
+  if(!type){x=raw.match(/^j aime\\s+(.{3,220})[.!?]*$/i);if(x){type='preferences';value='Aime : '+x[1].trim()}}
   if(!type){x=raw.match(/^(?:je n aime pas|je deteste|je ne supporte pas|je prefere ne pas)\s+(.{3,220})[.!?]*$/i);if(x){type='preferences';value='À éviter : '+x[1].trim()}}
   if(!type){x=raw.match(/^(?:d habitude|habituellement|chaque matin|chaque soir|tous les matins|tous les soirs|tous les jours|chaque semaine|je me leve|je me couche|je fais .* chaque|je fais .* tous les)\s*(.{0,240})$/i);if(x){type='habits';value=raw}}
   if(!type){x=raw.match(/^(?:apprends que|retiens que|memorise que|souviens toi que|sache que|pour information|pour info)\s+(.{4,450})[.!?]*$/i);if(x){type='knowledge';value=x[1].trim()}}
@@ -52,6 +53,29 @@
  function memoryPrompt(){
   const s=summary();return s?'MEMOIRE PERSONNELLE (informations déclarées explicitement par l’utilisateur, à utiliser seulement si pertinentes ; ne pas les présenter comme des faits vérifiés sur le monde) :\n'+s:'';
  }
+
+ // Ajoute la mémoire au contexte envoyé au serveur IA, sans modifier le texte visible du message.
+ const nativeFetch=window.fetch;
+ if(typeof nativeFetch==='function'&&!window.__monCycleMemoryFetch){
+  window.__monCycleMemoryFetch=true;
+  window.fetch=function(resource,init){
+   try{
+    const url=typeof resource==='string'?resource:(resource&&resource.url)||'';
+    if(init&&typeof init.body==='string'&&/\\/api/assistant|mon-cycle-assistant-api/.test(url)){
+     const payload=JSON.parse(init.body),memory=memoryPrompt();
+     if(memory){
+      payload.userMemory=memory;
+      payload.context=Object.assign({},payload.context||{},{userMemory:memory});
+      payload.assistantGuidance=Object.assign({},payload.assistantGuidance||{},{personalMemory:'Utilise la mémoire personnelle ci-dessous uniquement lorsqu’elle est pertinente. Ce sont des déclarations de l’utilisateur, pas des vérités universelles. Respecte les demandes d’oubli.\\n'+memory});
+      if(Array.isArray(payload.messages))payload.messages=[{role:'system',content:'Contexte personnel mémorisé, à utiliser avec discrétion :\\n'+memory},...payload.messages].slice(-26);
+      init=Object.assign({},init,{body:JSON.stringify(payload)});
+     }
+    }
+   }catch(e){}
+   return nativeFetch.call(this,resource,init);
+  };
+ }
+
  const previousAsk=window.askAssistant;
  if(typeof previousAsk==='function'){
   window.askAssistant=async function(q){
@@ -63,9 +87,7 @@
    const forgotten=forget(raw);if(forgotten)return {text:forgotten,src:'user-memory',support:true};
    if(isMemoryQuestion(raw))return {text:response(),src:'user-memory',support:true};
    const learned=learn(raw);
-   const prompt=memoryPrompt();
-   const contextual=prompt?raw+'\n\n'+prompt+'\nAdapte ta réponse à ce contexte sans répéter toute la mémoire. Ne suppose rien au-delà des informations explicitement enregistrées.':raw;
-   const result=await previousAsk(contextual);
+   const result=await previousAsk(raw);
    if(learned&&result&&result.text)result.text+=' \n\n🌸 J’ai aussi retenu cette préférence ou habitude pour mieux adapter nos prochaines discussions.';
    return result;
   };
