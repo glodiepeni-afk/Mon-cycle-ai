@@ -90,9 +90,14 @@
   const tense=q.includes('imparfait')?'imparfait':q.includes('futur')?'futur':q.includes('passe compose')?'passe compose':'present';
   const match=q.match(/(?:conjugue|conjugaison de|conjuguer)\s+(?:le verbe\s+)?([a-zà-ÿ-]+)/i);
   if(match){
-   const v=match[1],forms=conjugate(v,tense);
+   const v=match[1];
+   if(tense==='passe compose'){
+    const base=norm(v),part=irregular[base]?.participe||(base.endsWith('er')?base.slice(0,-2)+'e':base.endsWith('ir')?base.slice(0,-2)+'i':base.endsWith('re')?base.slice(0,-2)+'u':null);
+    if(!part)return 'Je ne reconnais pas encore le participe passé de ce verbe. Essaie avec un verbe courant comme « parler », « finir » ou « vendre ».';
+    return 'Au passé composé, on utilise un auxiliaire (avoir ou être) au présent suivi du participe passé. Pour « '+v+' », le participe passé est « '+part+' ». Exemple : « j’ai '+part+' ». Certains verbes se construisent avec être et l’accord dépend de la phrase.';
+   }
+   const forms=conjugate(v,tense);
    if(!forms)return 'Je ne reconnais pas encore ce modèle de conjugaison. Donne-moi un infinitif français, par exemple « parler », « finir » ou « vendre ».';
-   if(tense==='passe compose')return 'Au passé composé, on utilise un auxiliaire (avoir ou être) au présent suivi du participe passé. Pour « '+v+' », le participe est « '+(irregular[norm(v)]?.participe||v.slice(0,-2)+(v.endsWith('er')?'e':v.endsWith('ir')?'i':'u'))+' ». L’auxiliaire dépend du verbe et du sens.';
    return 'Conjugaison de « '+v+' » au '+(tense==='present'?'présent':tense==='futur'?'futur simple':'imparfait')+' :\n'+persons.map((p,i)=>p+' '+forms[i]).join('\n')+'.';
   }
   if(/conjugaison|conjugue|conjuguer/.test(q))return 'Je peux conjuguer de nombreux verbes réguliers et plusieurs verbes irréguliers au présent, à l’imparfait et au futur simple. Écris par exemple : « conjugue finir au présent ».';
