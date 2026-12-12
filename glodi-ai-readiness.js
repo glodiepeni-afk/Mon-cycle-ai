@@ -4,10 +4,11 @@
  const VERSION='1.2.0';
  function check(){
   const french=window.MonCycleFrench,health=window.MonCycleHealthKnowledge,memory=window.MonCycleUserMemory,reasoning=window.GlodiReasoning,developer=window.GlodiAIDeveloper;
-  const referenceLibrary=window.GlodiReferenceLibrary;
+  const referenceLibrary=window.GlodiReferenceLibrary,conversationCorpus=window.GlodiConversationCorpus;
   const checks=[
    {name:'Moteur de français',ok:!!(french&&typeof french.conjugate==='function'),detail:french?'chargé · '+(french.encyclopediaCount||0)+' entrées encyclopédiques':'absent'},
    {name:'Base santé hors ligne',ok:!!health,detail:health?'chargée · '+health.topics+' fiches':'absente'},
+   {name:'Corpus conversationnel',ok:!!conversationCorpus,detail:conversationCorpus?'module chargé · '+(conversationCorpus.status().state||'en attente')+' · '+(conversationCorpus.status().pairs||0)+' paires françaises':'module absent'},
    {name:'Mémoire utilisateur',ok:!!(memory&&typeof memory.get==='function'&&typeof memory.remember==='function'),detail:memory?'chargée · lecture et apprentissage disponibles':'absente'},
    {name:'Moteur de raisonnement',ok:!!(reasoning&&typeof reasoning.explain==='function'),detail:reasoning?'chargé · '+(reasoning.stats().topics||0)+' domaines':'absent'},
    {name:'Profil développeur',ok:!!(developer&&developer.name&&developer.company),detail:developer?'chargé':'absent'},
@@ -20,7 +21,7 @@
   checks.push({name:'Stockage local',ok:storage,detail:storage?'écriture et lecture disponibles':'stockage bloqué ou saturé'});
   let memoryStats=null;
   try{memoryStats=memory&&memory.stats?memory.stats():null}catch(e){}
-  return {version:VERSION,offline:true,ready:checks.every(x=>x.ok),checks,modules:{french:french&&french.version||null,health:health&&health.version||null,memory:memory&&memory.version||null,reasoning:reasoning&&reasoning.version||null,referenceLibrary:referenceLibrary&&referenceLibrary.status?referenceLibrary.status():{state:'module absent'}},memory:memoryStats,reasoning:reasoning&&reasoning.stats?reasoning.stats():null};
+  return {version:VERSION,offline:true,ready:checks.every(x=>x.ok),checks,modules:{french:french&&french.version||null,health:health&&health.version||null,memory:memory&&memory.version||null,reasoning:reasoning&&reasoning.version||null,referenceLibrary:referenceLibrary&&referenceLibrary.status?referenceLibrary.status():{state:'module absent'},conversationCorpus:conversationCorpus&&conversationCorpus.status?conversationCorpus.status():{state:'module absent'}},memory:memoryStats,reasoning:reasoning&&reasoning.stats?reasoning.stats():null};
  }
  async function selfTest(){
   const tests=[];
