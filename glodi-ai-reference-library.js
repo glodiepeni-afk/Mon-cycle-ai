@@ -142,4 +142,11 @@
   search,
   isHealthQuestion
  };
+ const previousAsk=window.askAssistant;
+ if(typeof previousAsk==='function'){
+  window.askAssistant=async function(question){
+   if(isHealthQuestion(question)&&!records.length&&navigator.onLine!==false)load().catch(()=>{});
+   return previousAsk(question);
+  };
+ }
 })();
