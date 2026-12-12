@@ -502,7 +502,7 @@ label{color:#d6d0ef!important}
   <div class="chat-head">
     <div class="bot-avatar">✿</div>
     <div><div class="chat-head-title">Glodi AI</div><div class="chat-status"><i class="status-dot"></i> Glodi AI · prête à discuter</div></div>
-    <div class="chat-tools"><button class="icon-btn" id="offlineModelBtn" title="Activer le mode IA léger hors ligne" aria-label="Activer le mode IA léger hors ligne" onclick="prepareOfflineModel()">⚡ IA légère</button><button class="icon-btn" id="glodiDiagnosticBtn" title="Diagnostic de Glodi AI" aria-label="Diagnostic de Glodi AI" onclick="toggleGlodiDiagnostic()">⚙️</button><button class="icon-btn" title="Historique des conversations" aria-label="Historique des conversations" onclick="toggleChatHistory()">🕘</button><button class="icon-btn" title="Effacer la conversation" aria-label="Effacer la conversation" onclick="clearChat()">⌫</button></div>
+    <div class="chat-tools"><button class="icon-btn" id="glodiSettingsLauncher" type="button" title="Réglages de Glodi AI" aria-label="Ouvrir les réglages de Glodi AI" onclick="openGlodiSettingsHub()">⚙️</button><button class="icon-btn" title="Historique des conversations" aria-label="Historique des conversations" onclick="toggleChatHistory()">🕘</button><button class="icon-btn" title="Effacer la conversation" aria-label="Effacer la conversation" onclick="clearChat()">⌫</button></div>
   </div>
   <div id="offlineModelStatus" class="offline-model-status" aria-live="polite" hidden></div>
   <div id="glodiDiagnosticPanel" class="card" hidden style="margin:10px 0;padding:14px;background:#fbf8ff;border:1px solid #e9e0f8"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Diagnostic Glodi AI</strong><button type="button" class="icon-btn" onclick="toggleGlodiDiagnostic(false)" aria-label="Fermer le diagnostic">✕</button></div><p id="glodiDiagnosticSummary" style="font-size:12px;color:var(--muted);margin:8px 0">Vérification des modules…</p><div id="glodiDiagnosticChecks" style="font-size:12px;line-height:1.8"></div><button type="button" class="btn" style="margin-top:10px;width:100%" onclick="runGlodiSelfTest()">Lancer les tests de Glodi AI</button><div id="glodiDiagnosticTests" style="font-size:12px;line-height:1.8;margin-top:8px" aria-live="polite"></div></div>
@@ -3135,209 +3135,80 @@ window.runGlodiSelfTest=async function(){
 })();
 </script>
 
+
 <style id="glodi-settings-window-style">
-#glodiSettingsBackdrop{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,10,25,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-#glodiSettingsBackdrop.open{display:flex}
-#glodiSettingsDialog{width:min(100%,560px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#fffafd;color:#342a3b;border:1px solid #eadce8;border-radius:24px;padding:18px;box-shadow:0 24px 80px #160d2480}
-#glodiSettingsDialog h2,#glodiSettingsDialog h3,#glodiSettingsDialog label{color:#342a3b}
-#glodiSettingsDialog .glodi-settings-top{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -18px 14px;padding:15px 18px;background:#fffafd;border-bottom:1px solid #eee3ed;border-radius:24px 24px 0 0}
-#glodiSettingsDialog .glodi-settings-top h2{margin:0;font-size:19px}
-#glodiSettingsDialog .glodi-settings-close{width:40px;height:40px;border:0;border-radius:50%;background:#f4eaf1;color:#743b60;font-size:22px}
-#glodiSettingsDialog .glodi-settings-content{min-width:0}
-#glodiSettingsDialog .glodi-settings-content> :first-child{margin-top:0}
-#glodiSettingsDialog button{max-width:100%}
-#glodiSettingsOpen{flex:none;border:1px solid #eadce8;border-radius:13px;background:#fff;color:#85466b;padding:9px 12px;font-weight:700}
-body.glodi-settings-open{overflow:hidden!important}
-
-#glodiSettingsBackdrop{z-index:10050!important}
-#glodiSettingsBackdrop.open{display:flex!important}
-#glodiSettingsDialog{width:min(100%,560px)!important;max-height:88dvh!important;overflow:auto!important}
-#glodiSettingsContent .glodi-settings-panel{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-#glodiSettingsContent .glodi-settings-panel button,#glodiSettingsContent .glodi-settings-panel input{max-width:100%}
-@media(max-width:520px){#glodiSettingsBackdrop{padding:10px!important}#glodiSettingsDialog{max-height:90dvh!important;border-radius:20px!important;padding:14px!important}}
-
+.glodi-modal-backdrop{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(15,10,25,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.glodi-modal-backdrop.open{display:flex}
+.glodi-modal{width:min(100%,560px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:#fffafd;color:#30283a;border:1px solid #eadce8;border-radius:23px;padding:17px;box-shadow:0 24px 80px #160d2480}
+.glodi-modal-head{position:sticky;top:-17px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-17px -17px 15px;padding:15px 17px;background:#fffafd;border-bottom:1px solid #eee3ed;border-radius:23px 23px 0 0}
+.glodi-modal-head h2{margin:0;font-size:19px;color:#342a3b}
+.glodi-modal-close{width:40px;height:40px;border:0;border-radius:50%;background:#f4eaf1;color:#743b60;font-size:22px}
+.glodi-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.glodi-setting-card{min-width:0;text-align:left;padding:16px;border:1px solid #eadfe9;border-radius:17px;background:#fff;box-shadow:0 5px 16px #35243b0a;color:#342a3b}
+.glodi-setting-card strong{display:block;font-size:14px;margin:7px 0 4px}
+.glodi-setting-card small{display:block;color:#786d7a;font-size:11px;line-height:1.45}
+.glodi-setting-icon{font-size:23px}
+.glodi-setting-action{width:100%;margin-top:12px}
+.glodi-modal .glodi-modal-copy{font-size:13px;line-height:1.6;color:#786d7a}
+#glodiDiagnosticPanel{margin:0!important;width:100%;max-width:none;background:#fff!important;color:#342a3b!important;border:0!important;box-shadow:none!important;padding:0!important}
+#glodiDiagnosticPanel p{color:#786d7a!important}
+body.glodi-modal-open{overflow:hidden!important}
+@media(max-width:420px){.glodi-settings-grid{grid-template-columns:1fr}.glodi-modal{padding:14px;border-radius:19px}.glodi-modal-head{top:-14px;margin:-14px -14px 13px;padding:13px 14px}}
 </style>
-<div id="glodiSettingsBackdrop" aria-hidden="true">
- <div id="glodiSettingsDialog" role="dialog" aria-modal="true" aria-labelledby="glodiSettingsTitle">
-  <div class="glodi-settings-top"><h2 id="glodiSettingsTitle">Personnaliser Glodi AI</h2><button class="glodi-settings-close" type="button" aria-label="Fermer">×</button></div>
-  <div class="glodi-settings-content" id="glodiSettingsContent"></div>
- </div>
+
+<div class="glodi-modal-backdrop" id="glodiSettingsHub" aria-hidden="true">
+ <section class="glodi-modal" role="dialog" aria-modal="true" aria-labelledby="glodiSettingsHubTitle">
+  <div class="glodi-modal-head"><h2 id="glodiSettingsHubTitle">Réglages de Glodi AI</h2><button class="glodi-modal-close" type="button" data-glodi-close aria-label="Fermer">×</button></div>
+  <p class="glodi-modal-copy">Chaque rubrique s’ouvre dans sa propre fenêtre. Choisis le paramètre que tu souhaites modifier.</p>
+  <div class="glodi-settings-grid">
+   <button class="glodi-setting-card" type="button" onclick="openGlodiCustomization()"><span class="glodi-setting-icon">🎨</span><strong>Avatar et apparence</strong><small>Choisir l’avatar et le fond de la messagerie.</small></button>
+   <button class="glodi-setting-card" type="button" onclick="openGlodiSubwindow('glodiOfflineWindow')"><span class="glodi-setting-icon">⚡</span><strong>Mode IA légère</strong><small>Préparer le mode hors ligne et consulter son état.</small></button>
+   <button class="glodi-setting-card" type="button" onclick="openGlodiSubwindow('glodiDiagnosticWindow')"><span class="glodi-setting-icon">🛠️</span><strong>Diagnostic</strong><small>Vérifier les modules et lancer les tests de Glodi AI.</small></button>
+  </div>
+ </section>
 </div>
+
+<div class="glodi-modal-backdrop" id="glodiOfflineWindow" aria-hidden="true">
+ <section class="glodi-modal" role="dialog" aria-modal="true" aria-labelledby="glodiOfflineTitle">
+  <div class="glodi-modal-head"><h2 id="glodiOfflineTitle">Mode IA légère</h2><button class="glodi-modal-close" type="button" data-glodi-close aria-label="Fermer">×</button></div>
+  <p class="glodi-modal-copy">Prépare le modèle léger pour améliorer la disponibilité de l’assistant lorsque la connexion est limitée. Le téléchargement peut nécessiter Internet et de l’espace libre.</p>
+  <div id="glodiOfflineStatusSlot"></div>
+  <button class="btn glodi-setting-action" type="button" onclick="prepareOfflineModel()">⚡ Activer / préparer l’IA légère</button>
+ </section>
+</div>
+
+<div class="glodi-modal-backdrop" id="glodiDiagnosticWindow" aria-hidden="true">
+ <section class="glodi-modal" role="dialog" aria-modal="true" aria-labelledby="glodiDiagnosticTitle">
+  <div class="glodi-modal-head"><h2 id="glodiDiagnosticTitle">Diagnostic de Glodi AI</h2><button class="glodi-modal-close" type="button" data-glodi-close aria-label="Fermer">×</button></div>
+  <div id="glodiDiagnosticSlot"></div>
+ </section>
+</div>
+
 <script id="glodi-settings-window-runtime">
 (function(){
- const backdrop=document.getElementById('glodiSettingsBackdrop');
- const dialog=document.getElementById('glodiSettingsDialog');
- const content=document.getElementById('glodiSettingsContent');
- const chatTools=document.querySelector('#chatShell .chat-tools');
- if(!backdrop||!dialog||!content||!chatTools)return;
- const closeBtn=dialog.querySelector('.glodi-settings-close');
- function open(){if(!content.children.length)moveSettingsPanel();backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('glodi-settings-open')}
- function close(){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-settings-open')}
- closeBtn.addEventListener('click',close);
- backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close()});
- let moved=false;
- function moveSettingsPanel(){
-  if(moved||content.children.length)return moved;
-  const nodes=[...document.querySelectorAll('h1,h2,h3,h4,strong,div,p,span,label')]
-   .filter(el=>!backdrop.contains(el)&&el.children.length===0&&/personnaliser glodi ai/i.test((el.textContent||'').trim()));
-  for(const heading of nodes){
-   let node=heading;
-   for(let depth=0;depth<10&&node&&node!==document.body;depth++,node=node.parentElement){
-    if(node.closest('#glodiSettingsBackdrop'))break;
-    const controls=node.querySelectorAll('button,input,select,textarea');
-    const title=/personnaliser glodi ai/i.test(node.textContent||'');
-    if(title&&controls.length>=2){
-     node.classList.add('glodi-settings-panel');
-     content.appendChild(node);
-     moved=true;
-     return true;
-    }
-   }
-  }
-  return false;
- }
- let btn=document.getElementById('glodiSettingsOpen');
- if(!btn){
-  btn=document.createElement('button');btn.type='button';btn.id='glodiSettingsOpen';
-  btn.textContent='⚙️ Réglages';btn.setAttribute('aria-label','Ouvrir les réglages de Glodi AI');
-  chatTools.appendChild(btn);
- }
- btn.addEventListener('click',open);
- window.openGlodiSettings=open;
- moveSettingsPanel();
- const observer=new MutationObserver(()=>{if(moveSettingsPanel())observer.disconnect()});
- observer.observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-
-
-<style id="glodi-settings-modal-fix">
-#glodiSettingsBackdrop{z-index:20000!important}
-#glodiSettingsDialog{width:min(94vw,560px)!important;max-height:88dvh!important;overflow:auto!important}
-#glodiSettingsContent .glodi-settings-panel{display:block!important;width:100%!important;margin:0!important}
-#glodiSettingsContent .glodi-settings-panel button{min-height:42px}
-#glodiSettingsOpen{cursor:pointer}
-</style>
-<script id="glodi-settings-modal-fix-runtime">
-(function(){
- const backdrop=document.getElementById('glodiSettingsBackdrop');
- const dialog=document.getElementById('glodiSettingsDialog');
- const content=document.getElementById('glodiSettingsContent');
- if(!backdrop||!dialog||!content)return;
- const tools=document.querySelector('#chatShell .chat-tools');
- if(!tools)return;
- let trigger=document.getElementById('glodiSettingsOpen');
- if(!trigger){
-  trigger=document.createElement('button');trigger.type='button';trigger.id='glodiSettingsOpen';
-  trigger.textContent='⚙️ Personnaliser';tools.appendChild(trigger);
- }
- function open(){backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('glodi-settings-open')}
- function close(){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-settings-open')}
- trigger.addEventListener('click',open);
- const closeButton=dialog.querySelector('.glodi-settings-close');
- if(closeButton)closeButton.addEventListener('click',close);
- backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- function movePanel(){
-  if(content.querySelector('.glodi-settings-panel'))return true;
-  const leaves=[...document.querySelectorAll('h1,h2,h3,h4,strong,div,p,span')]
-   .filter(el=>!backdrop.contains(el)&&el.children.length===0&&/personnaliser glodi ai/i.test((el.textContent||'').trim()));
-  for(const leaf of leaves){
-   let node=leaf;
-   for(let depth=0;depth<14&&node&&node!==document.body;depth++,node=node.parentElement){
-    if(node.closest('#chatShell'))break;
-    const txt=(node.innerText||node.textContent||'').toLowerCase();
-    const hasChooser=/choisir un avatar/.test(txt)&&/fond d.?écran du chat|choisir une ambiance/.test(txt);
-    const hasInputs=!!node.querySelector('input[type="file"],button,select');
-    if(hasChooser&&hasInputs){
-     node.classList.add('glodi-settings-panel');
-     content.appendChild(node);
-     return true;
-    }
-   }
-  }
-  return false;
- }
- if(!movePanel()){
-  const observer=new MutationObserver(()=>{if(movePanel())observer.disconnect()});
-  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
- }
- window.openGlodiSettings=open;
-})();
-</script>
-
-
-<style id="glodi-android-settings-fix">
-@media(max-width:700px){
- #glodiSettingsBackdrop{padding:10px!important;align-items:center!important}
- #glodiSettingsDialog{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 20px)!important;padding:14px!important;border-radius:20px!important}
- #glodiSettingsDialog .glodi-settings-content{overflow-x:hidden!important}
- #glodiSettingsContent .glodi-settings-panel{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
- #glodiSettingsContent .glodi-settings-panel *{max-width:100%;box-sizing:border-box}
- #glodiSettingsContent .glodi-settings-panel input[type=file]{width:100%!important}
- #glodiSettingsContent .glodi-settings-panel button{min-height:44px!important}
-}
-#glodiSettingsContent .glodi-settings-panel{display:block!important}
-</style>
-<script id="glodi-android-settings-fix-runtime">
-(function(){
- const backdrop=document.getElementById('glodiSettingsBackdrop');
- const content=document.getElementById('glodiSettingsContent');
- const tools=document.querySelector('#chatShell .chat-tools');
- if(!backdrop||!content||!tools)return;
- let panel=null;
- function findAndMove(){
-   if(panel&&content.contains(panel))return true;
-   const candidates=[...document.querySelectorAll('body *')].filter(el=>{
-     if(backdrop.contains(el)||el.children.length>5)return false;
-     const t=(el.innerText||el.textContent||'').toLowerCase();
-     return t.includes('choisir un avatar') && (t.includes('fond d’écran du chat')||t.includes("fond d'écran du chat")||t.includes('choisir une ambiance'));
-   });
-   for(const leaf of candidates){
-     let node=leaf;
-     for(let depth=0;depth<12&&node&&node!==document.body;depth++,node=node.parentElement){
-       if(backdrop.contains(node)||node.closest('#chatShell'))continue;
-       const t=(node.innerText||node.textContent||'').toLowerCase();
-       const hasFile=!!node.querySelector('input[type="file"]');
-       const hasAction=!!node.querySelector('button');
-       if(t.includes('personnaliser glodi ai')&&t.includes('choisir un avatar')&&hasFile&&hasAction){
-         panel=node;
-         panel.classList.add('glodi-settings-panel');
-         content.appendChild(panel);
-         return true;
-       }
-     }
-   }
-   return false;
- }
- let trigger=document.getElementById('glodiSettingsOpen');
- if(!trigger){
-   trigger=document.createElement('button');
-   trigger.type='button';trigger.id='glodiSettingsOpen';trigger.textContent='⚙️ Personnaliser';
-   tools.appendChild(trigger);
- }
- function open(){
-   findAndMove();
-   backdrop.classList.add('open');
-   backdrop.setAttribute('aria-hidden','false');
-   document.body.classList.add('glodi-settings-open');
- }
- function close(){
-   backdrop.classList.remove('open');
-   backdrop.setAttribute('aria-hidden','true');
-   document.body.classList.remove('glodi-settings-open');
- }
- trigger.addEventListener('click',open);
- const closeButton=backdrop.querySelector('.glodi-settings-close');
- if(closeButton)closeButton.addEventListener('click',close);
- backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- findAndMove();
- const observer=new MutationObserver(()=>findAndMove());
- observer.observe(document.body,{childList:true,subtree:true});
- setTimeout(()=>observer.disconnect(),12000);
- window.openGlodiSettings=open;
+ const hub=document.getElementById('glodiSettingsHub');
+ const offline=document.getElementById('glodiOfflineWindow');
+ const diagnostic=document.getElementById('glodiDiagnosticWindow');
+ const all=[hub,offline,diagnostic,document.getElementById('mcCustomizeModal')].filter(Boolean);
+ function closeAll(){all.forEach(x=>{x.classList.remove('open');x.setAttribute('aria-hidden','true')});document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
+ function show(id){closeAll();const el=document.getElementById(id);if(!el)return;el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}
+ window.openGlodiSettingsHub=()=>show('glodiSettingsHub');
+ window.openGlodiSubwindow=show;
+ window.openGlodiCustomization=()=>{closeAll();const el=document.getElementById('mcCustomizeModal');if(el){el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}};
+ document.querySelectorAll('.glodi-modal-backdrop [data-glodi-close]').forEach(b=>b.addEventListener('click',closeAll));
+ document.querySelectorAll('.glodi-modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeAll()}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+ const diag=document.getElementById('glodiDiagnosticPanel'),diagSlot=document.getElementById('glodiDiagnosticSlot');
+ if(diag&&diagSlot)diagSlot.appendChild(diag);
+ const status=document.getElementById('offlineModelStatus'),statusSlot=document.getElementById('glodiOfflineStatusSlot');
+ if(status&&statusSlot)statusSlot.appendChild(status);
+ const oldAvatarTrigger=document.querySelector('[data-mc-open]');
+ if(oldAvatarTrigger)oldAvatarTrigger.addEventListener('click',window.openGlodiCustomization);
+ const customize=document.getElementById('mcCustomizeModal');
+ if(customize)customize.querySelectorAll('[data-mc-close]').forEach(b=>b.addEventListener('click',closeAll));
+ const save=document.getElementById('mcSaveCustomize');
+ if(save)save.addEventListener('click',()=>{customize.classList.remove('open');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''});
+ window.toggleGlodiDiagnostic=function(force){if(force===false){closeAll();return}show('glodiDiagnosticWindow');if(typeof window.refreshGlodiDiagnostic==='function')window.refreshGlodiDiagnostic()};
 })();
 </script>
 
