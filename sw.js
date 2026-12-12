@@ -1,6 +1,6 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v20';;
+const CACHE='mon-cycle-shell-v21';
 const CORE=[
  './',
  './index.html',
@@ -15,6 +15,7 @@ const CORE=[
  './glodi-ai-readiness.js',
  './glodi-ai-conversation.js',
  './glodi-ai-reference-library.js',
+ './glodi-ai-conversation-corpus.js',
  './avatars/glodi-avatars.webp',
  './worker.js'
 ];
@@ -37,7 +38,7 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET')return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
- if(url.pathname==='/api/knowledge/medlineplus'){
+ if(url.pathname==='/api/knowledge/medlineplus'||url.pathname==='/api/knowledge/conversations'){
   event.respondWith((async()=>{
    const libraryCache=await caches.open('mon-cycle-reference-v1');
    const cached=await libraryCache.match(request);
