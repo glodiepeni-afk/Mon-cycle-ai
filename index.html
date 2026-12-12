@@ -763,7 +763,7 @@ input::placeholder,textarea::placeholder{color:#766573!important;opacity:1}
   <button class="btn" style="width:100%" onclick="saveSettings()">Enregistrer les paramètres</button>
  </div>
  <div class="tile"><h3>🔔 Notifications & rappels</h3>
-  <p class="muted">Notifications des règles estimées (jusqu’à 3 jours avant), du début de la période fertile, de l’ovulation, un rappel quotidien pour noter ta journée et une alerte en cas de retard important. Les estimations ne remplacent pas une contraception.</p>
+  <p class="muted">Notifications locales des règles estimées, de la période fertile, de l’ovulation et du suivi quotidien. Les rappels sont vérifiés lorsque Mon Cycle est ouvert ou revient au premier plan ; le navigateur ne garantit pas leur envoi lorsque l’application est complètement fermée. Les estimations ne remplacent pas une contraception.</p>
   <button class="btn" style="width:100%" onclick="enableNotifications()">Activer les notifications</button>
  </div>
  <div class="tile"><h3>🔒 Verrouillage PIN</h3>
@@ -1178,11 +1178,18 @@ async function sendCycleNotification(title,body,tag){
 async function enableNotifications(){
  if(!('Notification' in window)){toast('Ce navigateur ne prend pas en charge les notifications.');return}
  try{
-  let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
-  if(p==='granted'){toast('Notifications autorisées 🌸 Activation du service Push…');if(window.enableOneSignalPush)await window.enableOneSignalPush();await sendCycleNotification('Mon Cycle 🌸','Les notifications sont activées sur cet appareil.','mc-notifications-enabled');checkCycleReminder();checkDailyLogReminder();checkLateAlert();if(window.scheduleCyclePushReminders){const phase=phaseInfo();if(phase){const reminders=[],at=(date)=>new Date(date+'T09:00:00').toISOString();const add=(kind,date,title,message)=>{if(date)reminders.push({kind,sendAt:at(date),title,message})};const shift=(date,n)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};[3,2,1,0].forEach(n=>add('period',shift(phase.next,-n),'Tes règles approchent','Tes prochaines règles sont estimées dans '+n+' jour(s). Cette date reste indicative.'));add('fertile',phase.fertileStart,'Période fertile estimée','Ta fenêtre fertile estimée commence aujourd’hui. Ces prévisions ne sont pas une contraception.');add('ovulation',phase.ov,'Ovulation estimée','Ton ovulation est estimée autour de cette date et peut varier.');add('late',shift(phase.next,7),'Retard de règles','Tes règles semblent avoir du retard selon ton cycle habituel. Les dates restent des estimations.');await window.scheduleCyclePushReminders(reminders);}}}
-  else if(p==='denied')toast('Autorisation bloquée. Ouvre les paramètres du site dans Chrome puis autorise les notifications.');
-  else toast('Autorisation non accordée. Réessaie depuis les paramètres du navigateur.');
- }catch(e){toast('Impossible d’ouvrir la demande d’autorisation. Vérifie les paramètres du navigateur.')}
+  let p=Notification.permission;
+  if(p==='default')p=await Notification.requestPermission();
+  if(p==='granted'){
+   await sendCycleNotification('Mon Cycle 🌸','Les notifications locales sont activées sur cet appareil.','mc-notifications-enabled');
+   await checkCycleReminder();await checkDailyLogReminder();await checkLateAlert();
+   toast('Notifications locales activées 🌸 Les rappels seront vérifiés à chaque ouverture de Mon Cycle.');
+  }else if(p==='denied'){
+   toast('Autorisation bloquée. Ouvre les paramètres du site dans Chrome puis autorise les notifications.');
+  }else{
+   toast('Autorisation non accordée. Réessaie depuis les paramètres du navigateur.');
+  }
+ }catch(e){toast('Impossible d’activer les notifications. Vérifie les paramètres du navigateur.')}
 }
 async function checkCycleReminder(){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
@@ -1929,7 +1936,7 @@ function appAnswer(t,raw,name){
   }
  }
  if(short&&/exporte|sauvegard.*donnee|copie.*donnee|recuper.*donnee/.test(t))return 'Tes données restent sur cet appareil. Pour les sauvegarder, ouvre « Mon compte » (en haut à droite) puis appuie sur Exporter : tu obtiens un fichier JSON avec tes réglages et tes journées enregistrées.';
- if(short&&/rappel|notification|me prevenir|me previen/.test(t))return 'Pour être prévenue de tes prochaines règles estimées : ouvre « Mon compte » et active les notifications. Le navigateur vérifie les rappels à chaque ouverture de l’application ; il ne peut pas garantir une notification si l’application reste fermée.';
+ if(short&&/rappel|notification|me prevenir|me previen/.test(t))return 'Pour recevoir les rappels locaux : ouvre « Mon compte » et active les notifications. Mon Cycle vérifie les dates à chaque ouverture ou retour au premier plan ; le navigateur ne garantit pas leur envoi si l’application reste complètement fermée.';
  if(short&&/resume.*moi|que sais.?tu de moi|bilan/.test(t)){
   const s2=starts(),iv2=s2.slice(1).map((d,i)=>diff(s2[i],d)).filter(v=>v>=15&&v<=60),p4=phaseInfo(),last=[...data.entries].sort((a,b)=>b.date.localeCompare(a.date))[0];
   const parts=[];
@@ -3452,9 +3459,7 @@ body.glodi-modal-open{overflow:hidden!important}
 })();
 </script>
 
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="./auth-client.js?v=20261212-2"></script>
-<script src="./push-client.js?v=1"></script>
 <script src="./glodi-ai-conversation.js"></script>
 
 <script id="pwa-install-runtime">
