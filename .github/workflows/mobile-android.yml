@@ -1,9 +1,9 @@
-name: Build Mon Cycle Android
+name: Build Mon Cycle — nouvelle application privée
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [nouvelle-application-privee]
 
 permissions:
   contents: read
@@ -26,24 +26,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Verify persistent signing secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Le secret GitHub $name manque. Consulte SECRETS_SETUP.txt dans les fichiers fournis."
-              exit 1
-            fi
-          done
-
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare web app
+      - name: Prepare complete web application
         run: npm run stage:web
 
       - name: Add Android platform
@@ -65,52 +51,14 @@ jobs:
           </vector>
           EOF
 
-      - name: Restore persistent Android signing key
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/moncycle-release.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/moncycle-release.jks" >> "$GITHUB_ENV"
-
-      - name: Configure persistent APK signature
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          cat >> android/app/build.gradle <<'EOF'
-
-          // Stable signing identity for private Mon Cycle APK updates.
-          android {
-              signingConfigs {
-                  persistent {
-                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {
-                  debug {
-                      signingConfig signingConfigs.persistent
-                  }
-              }
-          }
-          EOF
-          {
-            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
-            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
-            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
-
-      - name: Build signed APK
+      - name: Build private Android APK
         working-directory: android
         run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: mon-cycle-android-private
+          name: mon-cycle-nouvelle-application
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
