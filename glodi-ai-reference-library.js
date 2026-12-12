@@ -39,7 +39,7 @@
   return [...new Set(out.split(' ').filter(x=>x.length>2))];
  }
  function decode(s){
-  return String(s||'').replace(/<!\[CDATA\[([\s\\S]*?)\]\]>/g,'$1')
+  return String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1')
    .replace(/<[^>]*>/g,' ')
    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
    .replace(/&quot;/g,'"').replace(/&apos;/g,"'")
@@ -48,12 +48,12 @@
    .replace(/\s+/g,' ').trim();
  }
  function field(record,tag){
-  const re=new RegExp('<'+tag+'(?:\s[^>]*)?>([\s\\S]*?)<\/'+tag+'>','i');
+  const re=new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i');
   const m=record.match(re);return m?decode(m[1]):'';
  }
  function parse(xml){
   const found=[];
-  const re=/<health-topic\b[\s\\S]*?<\/health-topic>/gi;
+  const re=/<health-topic\b[\s\S]*?<\/health-topic>/gi;
   let m;
   while((m=re.exec(xml))!==null){
    const block=m[0];
@@ -62,7 +62,7 @@
    if(!title||!summary)continue;
    const language=field(block,'language')||((block.match(/language=["']([^"']+)/i)||[])[1]||'English');
    const url=field(block,'url');
-   const aliases=[...block.matchAll(/<also-called[^>]*>([\s\\S]*?)<\/also-called>/gi)].map(x=>decode(x[1])).filter(Boolean).slice(0,8);
+   const aliases=[...block.matchAll(/<also-called[^>]*>([\s\S]*?)<\/also-called>/gi)].map(x=>decode(x[1])).filter(Boolean).slice(0,8);
    found.push({title,summary:summary.slice(0,5000),language,url,aliases});
   }
   return found;
