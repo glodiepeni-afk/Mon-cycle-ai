@@ -2867,9 +2867,9 @@ body.mc-reduce-motion *,body.mc-reduce-motion *::before,body.mc-reduce-motion *:
   let name='';try{name=typeof currentName==='function'?(currentName()||''):''}catch(e){}
   let data='';try{data=localStorage.getItem(PHOTO_KEY)||''}catch(e){}
   photo.innerHTML=data?'<img alt="Photo de profil" src="'+data+'">':'🌸';
+  greet.textContent=name?'Bienvenue sur Mon Cycle,':'Bienvenue sur Mon Cycle 🌸';
   nameEl.textContent=name||'Ton espace personnel';
-   greet.textContent='';
-   sub.textContent='Tes informations et tes outils, au même endroit.';
+  sub.textContent=name?'Heureuse de te retrouver, '+name+' ! 🌸':'Ton espace personnel et tes outils, au même endroit.';
  }
  window.updateMonCycleHomeProfile=updateHomeProfile;
  document.addEventListener('DOMContentLoaded',updateHomeProfile);
