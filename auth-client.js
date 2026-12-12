@@ -73,13 +73,9 @@
       headers: { "content-type": "application/json", ...(options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const message = data.error || (response.status === 404
-        ? "Le nouveau serveur n’est pas encore déployé."
-        : "Impossible de contacter le serveur.");
-      const diagnostic = data.diagnostic ? " (Diagnostic : " + String(data.diagnostic).slice(0, 300) + ")" : "";
-      throw new Error(message + diagnostic);
-    }
+    if (!response.ok) throw new Error(data.error || (response.status === 404
+      ? "Le nouveau serveur n’est pas encore déployé."
+      : "Impossible de contacter le serveur."));
     return data;
   }
 
