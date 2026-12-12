@@ -32,6 +32,21 @@ jobs:
       - name: Prepare complete web application
         run: npm run stage:web
 
+      - name: Bundle Glodi AI offline knowledge libraries
+        run: |
+          mkdir -p dist/data
+          curl --fail --location --retry 3 --retry-delay 2 -H 'Accept-Encoding: identity' \\
+            'https://mon-cycle-v11.glodiepeni.workers.dev/api/knowledge/medlineplus' \\
+            --output dist/data/medlineplus.xml
+          curl --fail --location --retry 3 --retry-delay 2 -H 'Accept-Encoding: identity' \\
+            'https://mon-cycle-v11.glodiepeni.workers.dev/api/knowledge/conversations' \\
+            --output dist/data/conversations.jsonl.gz
+          test "$(wc -c < dist/data/medlineplus.xml)" -ge 25165824
+          gzip -t dist/data/conversations.jsonl.gz
+          test "$(wc -c < dist/data/conversations.jsonl.gz)" -ge 1048576
+          echo "Bundled knowledge assets:"
+          du -h dist/data/*
+
       - name: Add Android platform
         run: npx cap add android
 
