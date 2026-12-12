@@ -517,6 +517,39 @@ label{color:#d6d0ef!important}
 }
 </style>
 <style id="mc-auth-early-guard">body:not(.mc-auth-ready)>:not(#mcAuthGate){visibility:hidden}</style>
+<style id="mc-readable-contrast-fix">
+/* Contraste renforcé dans toute l’application, y compris le calendrier. */
+:root{--ink:#241a25;--muted:#5e4b59;--line:#dfcbd6}
+body,main,.view{color:#241a25}
+.greeting,.muted,.metric span,.pill,.dow,.legend,.company-addr,
+label,.empty,.history-item,.day-detail,.day-detail p,
+.quick-label,.chat-disclaimer,.msg-time{color:#5e4b59!important}
+h1,h2,h3,h4,strong,b,.company-name,.chat-head-title{color:#241a25}
+label{font-weight:700}
+.dow{font-weight:800;color:#51404c!important}
+.day{color:#241a25!important;font-weight:650;border:1px solid #e5d5df}
+.day.period{background:#f4b8d0!important;color:#57132f!important;border:1px solid #c96b96}
+.day.fertile{background:#ded2ff!important;color:#38216e!important;border:1px solid #a997d8}
+.day.ovulation{background:#b9a3ed!important;color:#241044!important;border:1px solid #8265c4}
+.day.luteal{background:#f8e3a9!important;color:#60430b!important;border:1px solid #d2ad55}
+.day.today{outline:3px solid #96345f!important;outline-offset:1px}
+.day.selected{box-shadow:inset 0 0 0 2px #96345f!important}
+.legend{font-weight:600}
+.tab{color:#62515e!important}
+.tab.active{color:#8f285d!important;font-weight:800}
+.btn.secondary,.quick button{color:#81264f!important}
+.btn.ghost{color:#302432!important}
+input,select,textarea{color:#241a25!important}
+input::placeholder,textarea::placeholder{color:#766573!important;opacity:1}
+.notice{color:#59451e!important}
+.assistant-msg.bot{color:#30243a!important}
+.assistant-msg.user{color:#fff!important}
+.chat-status{color:#315f4e!important}
+.glodi-modal,.glodi-modal-head{color:#241a25}
+.glodi-modal-copy,.glodi-setting-card small{color:#5e4b59!important}
+@media(forced-colors:active){.day{border:1px solid ButtonText}}
+</style>
+
 </head>
 <body>
 <div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
