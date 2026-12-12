@@ -1,6 +1,6 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v7';
+const CACHE='mon-cycle-shell-v8';
 const CORE=[
  './',
  './index.html',
@@ -8,6 +8,7 @@ const CORE=[
  './mon-cycle-health-knowledge.js',
  './mon-cycle-user-memory.js',
  './glodi-ai-guide.js',
+ './avatars/glodi-avatars.webp',
  './glodi-ai-reasoning.js',
  './glodi-ai-readiness.js',
  './worker.js'
