@@ -67,12 +67,12 @@
       wrap.appendChild(input);
       const eye = document.createElement("button");
       eye.type = "button"; eye.className = "mc-password-eye";
-      eye.textContent = "◉"; eye.setAttribute("aria-label", "Afficher le code saisi");
+      eye.textContent = "👁"; eye.setAttribute("aria-label", "Afficher le code saisi");
       eye.setAttribute("aria-pressed", "false");
       eye.addEventListener("click", () => {
         const visible = input.type === "password";
         input.type = visible ? "text" : "password";
-        eye.textContent = visible ? "◎" : "◉";
+        eye.textContent = visible ? "🙈" : "👁";
         eye.setAttribute("aria-label", visible ? "Masquer le code saisi" : "Afficher le code saisi");
         eye.setAttribute("aria-pressed", String(visible));
         input.focus();
