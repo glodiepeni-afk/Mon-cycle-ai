@@ -252,6 +252,23 @@
     };
     accept.addEventListener("click", handler, true);
   }
+  async function deleteMyAccount() {
+    if (!user) { showGate("Connecte-toi pour gérer ton compte."); return; }
+    if (!confirm("Supprimer définitivement ton compte Mon Cycle et les données synchronisées ? Cette action est irréversible.")) return;
+    if (!confirm("Dernière confirmation : toutes les données de ce compte stockées sur le serveur seront supprimées.")) return;
+    try {
+      await api("/account/delete", { method: "POST", body: "{}" });
+      user = null; syncKey = null; sessionToken = null; ready = false;
+      await clearStoredKey();
+      try { localStorage.clear(); } catch(e) {}
+      alert("Ton compte et les données synchronisées ont été supprimés.");
+      window.location.reload();
+    } catch (error) {
+      alert("La suppression du compte a échoué : " + error.message);
+    }
+  }
+  window.deleteMyAccount = deleteMyAccount;
+
   function addLogout() {
     if ($("mcLogoutBtn")) return;
     const b = document.createElement("button");
