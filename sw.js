@@ -44,7 +44,7 @@ self.addEventListener('fetch',event=>{
    if(cached)return cached;
    try{
     const fresh=await fetch(request);
-    if(fresh&&fresh.ok)await libraryCache.put(request,fresh.clone());
+    if(fresh&&fresh.ok){try{await libraryCache.put(request,fresh.clone())}catch(cacheError){console.warn('Cache local MedlinePlus indisponible:',cacheError)}}
     return fresh;
    }catch(e){return cached||new Response('Bibliothèque de référence non disponible hors ligne.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
   })());
