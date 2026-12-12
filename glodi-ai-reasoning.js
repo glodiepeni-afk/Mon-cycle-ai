@@ -76,7 +76,7 @@
    const learned=memory&&Array.isArray(memory.knowledge)?memory.knowledge:[];
    const tokens=q.split(' ').filter(w=>w.length>3);
    const relevant=learned.map(x=>({text:String(x.text||''),score:tokens.filter(t=>norm(x.text||'').includes(t)).length})).filter(x=>x.text&&x.score>=2).sort((a,b)=>b.score-a.score)[0];
-   if(relevant)return {text:'D’après une information que tu m’as explicitement enseignée : '+relevant.text+'\\n\\nJe la traite comme une information personnelle fournie par toi, et non comme une vérité générale vérifiée.',src:'local-learned-knowledge',support:true};
+   if(relevant)return {text:'D’après une information que tu m’as explicitement enseignée : '+relevant.text+'\n\nJe la traite comme une information personnelle fournie par toi, et non comme une vérité générale vérifiée.',src:'local-learned-knowledge',support:true};
   }catch(e){}
   if(reasoning)return {text:reasoning,src:'glodi-local-reasoning',support:true};
   if(typeof previous==='function')return await previous(raw);
