@@ -16,7 +16,7 @@ for (const file of tracked) {
       file.startsWith('android/') || file.startsWith('ios/') ||
       file.startsWith('node_modules/') || file.startsWith('dist/') ||
       file.startsWith('scripts/') || file === 'package.json' ||
-      file === 'package-lock.json' || file === 'capacitor.config.ts') continue;
+      file === 'package-lock.json' || file === 'capacitor.config.ts' || file === 'capacitor.config.json') continue;
   const source = resolve(root, file);
   if (!existsSync(source)) continue;
   const destination = resolve(output, file);
