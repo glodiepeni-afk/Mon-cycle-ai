@@ -26,6 +26,18 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Add notification status icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_icon_config_sample.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M12,2.5 C10.2,5.2 6,8.4 6,13.2 C6,16.6 8.7,19.5 12,19.5 C15.3,19.5 18,16.6 18,13.2 C18,8.4 13.8,5.2 12,2.5 Z"/>
+          </vector>
+          EOF
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
