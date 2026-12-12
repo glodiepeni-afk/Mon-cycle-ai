@@ -507,7 +507,7 @@ label{color:#d6d0ef!important}
   <div id="offlineModelStatus" class="offline-model-status" aria-live="polite" hidden></div>
   <div id="glodiDiagnosticPanel" class="card" hidden style="margin:10px 0;padding:14px;background:#fbf8ff;border:1px solid #e9e0f8"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Diagnostic Glodi AI</strong><button type="button" class="icon-btn" onclick="toggleGlodiDiagnostic(false)" aria-label="Fermer le diagnostic">✕</button></div><p id="glodiDiagnosticSummary" style="font-size:12px;color:var(--muted);margin:8px 0">Vérification des modules…</p><div id="glodiDiagnosticChecks" style="font-size:12px;line-height:1.8"></div><button type="button" class="btn" style="margin-top:10px;width:100%" onclick="runGlodiSelfTest()">Lancer les tests de Glodi AI</button><div id="glodiDiagnosticTests" style="font-size:12px;line-height:1.8;margin-top:8px" aria-live="polite"></div></div>
   <div id="chat" class="chat-window" role="log" aria-live="polite" aria-label="Conversation avec Glodi AI">
-    <div class="assistant-msg bot">Coucou 🌸 Comment vas-tu aujourd’hui ? Je suis contente de discuter avec toi. Tu peux me raconter ta journée, me poser une question ou simplement venir papoter. 💗</div>
+
   </div>
   <div id="chatHistoryPanel" class="chat-window" role="region" aria-label="Historique des conversations"></div>
   <div class="chat-compose">
@@ -863,11 +863,11 @@ function clearChat(){
   if(!confirm('Effacer les messages de cette conversation ?'))return;
   $('chat').innerHTML='';
   localStorage.removeItem(chatHistoryKey());
-  addChat('Coucou 🌸 On repart à zéro ! Comment vas-tu ? Je t’écoute. 💗','bot');
+  // La conversation reste vide jusqu’au premier message de l’utilisateur.
 }
 /* ===== Conversations : archivage automatique + historique ===== */
 
-const CHAT_GREETING='Coucou 🌸 Comment vas-tu aujourd’hui ? Je suis contente de discuter avec toi. Tu peux me raconter ta journée, me poser une question ou simplement venir papoter. 💗';
+const CHAT_GREETING='';
 let chatEpoch=0;
 function loadConversations(){try{let raw=localStorage.getItem(conversationsKey());if(!raw&&!currentUser()){raw=localStorage.getItem('mon-cycle-conversations-v1');if(raw)localStorage.setItem(conversationsKey(),raw)}const a=JSON.parse(raw||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function saveConversations(a){try{localStorage.setItem(conversationsKey(),JSON.stringify(a.slice(0,50)))}catch(e){}}
@@ -885,7 +885,7 @@ function archiveChat(){
     chatEpoch++;
     try{supportPending=false}catch(e){}
     const box=$('chat');
-    if(box){box.innerHTML='';addChat(CHAT_GREETING,'bot',false)}
+    if(box){box.innerHTML=''}
     const shell=$('chatShell');
     if(shell&&shell.classList.contains('history-mode'))renderChatHistory();
   }catch(e){}
@@ -1167,6 +1167,22 @@ const GENERAL_KNOWLEDGE=[
 ];
 
 /* Vocabulaire et variantes courantes : rapproche les formulations sans changer leur sens. */
+/* Compléments de connaissances générales : apprentissage, rédaction et vie pratique. */
+GENERAL_KNOWLEDGE.push(
+{id:'apprendre-memoriser',questions:['comment mieux mémoriser mes leçons','techniques pour retenir un cours','comment apprendre plus vite'],answer:'Pour mieux mémoriser, commence par comprendre l’idée avant de l’apprendre. Ferme ensuite le cours et essaie de restituer les points importants sans regarder. Révise à plusieurs reprises en espaçant les séances, transforme les titres en questions et invente tes propres exemples. Des pauses et un sommeil suffisant aident aussi la mémoire.',source:'Méthodes générales d’apprentissage'},
+{id:'prise-notes',questions:['comment prendre de bonnes notes','méthode pour noter un cours','organiser mes notes'],answer:'Pendant un cours, note surtout les idées principales, les définitions, les exemples et les questions à éclaircir. Utilise des titres et des mots-clés plutôt que de recopier chaque phrase. Après le cours, complète les passages flous et écris un court résumé avec tes propres mots.',source:'Méthodes générales d’étude'},
+{id:'redaction-texte',questions:['comment écrire un bon texte','organiser une rédaction','faire une introduction et une conclusion'],answer:'Avant d’écrire, définis le sujet, le destinataire et le but du texte. Fais un plan simple : introduction qui présente le sujet, développement organisé en paragraphes avec une idée par paragraphe, puis conclusion qui répond à la question. Relis ensuite le fond, la cohérence, l’orthographe et la ponctuation.',source:'Méthodes de rédaction'},
+{id:'ponctuation-francaise',questions:['comment utiliser la ponctuation en français','différence virgule point virgule deux points','où mettre les virgules'],answer:'Le point termine une phrase. La virgule sépare des éléments ou marque une courte pause, mais ne doit pas séparer le sujet de son verbe. Le point-virgule relie deux propositions proches. Les deux-points annoncent souvent une explication, une liste ou une citation. La ponctuation aide le lecteur à comprendre la structure de la phrase.',source:'Repères de grammaire française'},
+{id:'accord-participe-passe',questions:['accord du participe passé avec avoir','comment accorder participe passé être avoir','règle participe passé français'],answer:'Avec l’auxiliaire être, le participe passé s’accorde généralement avec le sujet : « elles sont arrivées ». Avec avoir, il ne s’accorde généralement pas avec le sujet : « elles ont mangé ». Il s’accorde avec le complément d’objet direct lorsque celui-ci est placé avant le verbe : « les pommes que j’ai mangées ».',source:'Grammaire française'},
+{id:'homophones-francais',questions:['différence entre ces ses c est sait','comment distinguer ces et ses','homophones français courants'],answer:'« Ces » est un déterminant démonstratif : on peut montrer les choses (« ces livres »). « Ses » indique la possession (« ses livres »). « C’est » signifie « cela est ». « S’est » accompagne un verbe pronominal (« elle s’est levée »). « Sait » vient du verbe savoir (« il sait »). Relis la phrase en remplaçant le mot pour vérifier.',source:'Grammaire française'},
+{id:'anglais-prononciation',questions:['comment améliorer ma prononciation anglaise','apprendre à parler anglais','pratiquer anglais débutant'],answer:'Pour améliorer ta prononciation, écoute une phrase courte, répète-la à voix haute, puis compare ton rythme et les sons. Apprends les expressions dans leur contexte et entraîne-toi quelques minutes chaque jour. N’essaie pas d’effacer ton accent à tout prix : vise surtout une parole claire et compréhensible.',source:'Conseils généraux d’apprentissage des langues'},
+{id:'ordinateur-lent',questions:['pourquoi mon téléphone est lent','mon ordinateur ralentit que faire','appareil lent comment améliorer'],answer:'Commence par redémarrer l’appareil, vérifier l’espace de stockage disponible et fermer les applications inutilisées. Installe les mises à jour depuis les réglages officiels et désinstalle les applications dont tu n’as plus besoin. Évite les applications qui promettent de nettoyer miraculeusement le téléphone et sauvegarde tes fichiers importants avant toute réinitialisation.',source:'Dépannage numérique de base'},
+{id:'sauvegarde-fichiers',questions:['comment sauvegarder mes fichiers','protéger mes photos et documents','faire une copie de sauvegarde'],answer:'Garde au moins une copie de tes fichiers importants dans un autre emplacement que ton appareil : disque externe ou service cloud fiable. Vérifie de temps en temps que les fichiers sauvegardés peuvent réellement être ouverts. Protège les comptes utilisés pour la sauvegarde avec un mot de passe unique et la double authentification.',source:'Bonnes pratiques numériques'},
+{id:'desinformation-image',questions:['comment vérifier une photo sur internet','une image est elle vraie','photo sortie de son contexte vérifier'],answer:'Pour vérifier une image, cherche sa première publication, compare les versions disponibles et examine le contexte, la date et le lieu annoncés. Une recherche inversée d’image peut retrouver des publications plus anciennes. Les détails visuels seuls ne suffisent pas à prouver qu’une photo est récente ou authentique.',source:'Éducation aux médias'},
+{id:'conflit-communication',questions:['comment gérer un conflit calmement','que faire après une dispute','résoudre un désaccord'],answer:'Choisis un moment où chacun peut parler sans danger ni pression. Décris les faits sans insultes, explique ton besoin et écoute la version de l’autre. Cherchez une solution concrète et acceptable pour chacun. Si la discussion devient menaçante ou violente, éloigne-toi et demande de l’aide à une personne ou à un service de confiance.',source:'Principes de communication non violente'},
+{id:'objectif-habitude',questions:['comment garder une bonne habitude','atteindre un objectif personnel','rester motivée sur la durée'],answer:'Transforme ton objectif en une action petite et précise, associée à un moment régulier. Prépare ce dont tu as besoin, suis tes progrès sans chercher la perfection et prévois une version minimale pour les journées difficiles. Si tu interromps l’habitude, reprends simplement à la prochaine occasion au lieu d’abandonner.',source:'Méthodes générales de développement d’habitudes'},
+{id:'securite-paiement',questions:['comment payer en ligne en sécurité','éviter une fraude lors d un paiement','paiement mobile sécurisé'],answer:'Avant de payer, vérifie le nom du commerçant, le montant et l’adresse du site ou de l’application. Ne partage jamais ton code PIN, ton mot de passe ou un code à usage unique avec quelqu’un qui te contacte. Utilise les applications officielles, active les alertes de transaction et contacte rapidement ton prestataire si tu remarques une opération inconnue.',source:'Conseils généraux de sécurité des paiements'}
+);
 const VOCAB_ALIASES={
  'salut':'bonjour','coucou':'bonjour','yo':'bonjour','stp':'sil te plait','svp':'sil vous plait',
  'ordi':'ordinateur','pc':'ordinateur','portable':'telephone','smartphone':'telephone','tel':'telephone',
@@ -2219,7 +2235,7 @@ if(tools&&head&&!g('chatMenuBtn')){
 window.clearChat=async function(){
  if(!await ask('Effacer cette conversation ?','Les messages affichés seront supprimés. Elle ne sera pas rangée dans tes conversations.','Effacer','🧹'))return;
  g('chat').innerHTML='';try{localStorage.removeItem(chatHistoryKey())}catch(e){}
- addChat('Coucou 🌸 On repart à zéro ! Comment vas-tu ? Je t’écoute. 💗','bot');
+ // Aucune salutation automatique : Glodi AI attend le prochain message de l’utilisateur.
 };
 /* Indicateur de chargement avec petit avatar */
 window.showTyping=function(){
