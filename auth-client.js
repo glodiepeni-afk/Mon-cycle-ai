@@ -102,11 +102,11 @@
       <p class="mc-auth-note">Tes données synchronisées sont chiffrées dans ton navigateur avant leur sauvegarde.</p>
     </div>`;
   document.body.appendChild(gate);
-  document.body.classList.add("mc-auth-ready");
   const $ = id => document.getElementById(id);
   let registering = false;
 
   function showGate(message = "") {
+    document.body.classList.add("mc-auth-ready");
     gate.hidden = false;
     document.body.style.overflow = "hidden";
     $("mcAuthError").textContent = message;
@@ -120,7 +120,7 @@
     $("mcAuthSwitch").textContent = registering ? "J’ai déjà un compte" : "Créer un nouveau compte";
     $("mcAuthName").required = registering;
   }
-  function hideGate() { gate.hidden = true; document.body.style.overflow = ""; }
+  function hideGate() { document.body.classList.add("mc-auth-ready"); gate.hidden = true; document.body.style.overflow = ""; }
 
   async function api(path, options = {}) {
     const response = await fetch(API + path, {
@@ -333,6 +333,6 @@
       showGate("Connexion au compte impossible. Vérifie Internet puis réessaie.");
     }
   }
-  showGate();
+  // Vérifier la session avant de rendre visible l’écran de connexion.
   restoreSession();
 })();
