@@ -14,18 +14,44 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Verify persistent signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Le secret GitHub $name manque. Consulte SECRETS_SETUP.txt dans les fichiers fournis."
+              exit 1
+            fi
+          done
+
       - name: Install dependencies
         run: npm install
+
       - name: Prepare web app
         run: npm run stage:web
+
       - name: Add Android platform
         run: npx cap add android
+
       - name: Sync Capacitor
         run: npx cap sync android
+
       - name: Add notification status icon
         run: |
           mkdir -p android/app/src/main/res/drawable
@@ -38,13 +64,53 @@ jobs:
               <path android:fillColor="#FFFFFFFF" android:pathData="M12,2.5 C10.2,5.2 6,8.4 6,13.2 C6,16.6 8.7,19.5 12,19.5 C15.3,19.5 18,16.6 18,13.2 C18,8.4 13.8,5.2 12,2.5 Z"/>
           </vector>
           EOF
-      - name: Build debug APK
+
+      - name: Restore persistent Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/moncycle-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/moncycle-release.jks" >> "$GITHUB_ENV"
+
+      - name: Configure persistent APK signature
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          // Stable signing identity for private Mon Cycle APK updates.
+          android {
+              signingConfigs {
+                  persistent {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.persistent
+                  }
+              }
+          }
+          EOF
+          {
+            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed APK
         working-directory: android
         run: ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: mon-cycle-android-debug
+          name: mon-cycle-android-private
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
