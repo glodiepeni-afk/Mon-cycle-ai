@@ -473,7 +473,7 @@ label{color:#d6d0ef!important}
  <span id="hello" hidden></span>
  
  <div class="home-profile-photo" id="homeProfilePhoto" aria-label="Photo de profil">🌸</div>
- <div class="home-profile-copy"><div class="home-profile-greeting" id="homeProfileGreeting">Bienvenue 🌸</div><div class="home-profile-name" id="homeProfileName">Ton espace personnel</div><div class="home-profile-sub" id="homeProfileSub">Ravie de te retrouver aujourd’hui.</div></div>
+ <div class="home-profile-copy"><div class="home-profile-greeting" id="homeProfileGreeting" aria-hidden="true"></div><div class="home-profile-name" id="homeProfileName">Ton espace personnel</div><div class="home-profile-sub" id="homeProfileSub">Tes informations et tes outils, au même endroit.</div></div>
  <button class="home-profile-edit" type="button" onclick="show('profile-photo')" aria-label="Modifier ma photo de profil">✎</button>
 </div>
 <div class="app-cover"><div><strong>Prends soin de toi</strong><span>Ton corps, ton rythme, ton espace.</span></div></div>
@@ -584,7 +584,7 @@ label{color:#d6d0ef!important}
 <div class="profile-head" id="accountLoggedIn" style="display:none">
  <div class="big-avatar">🌸</div>
  <div style="flex:1;min-width:0">
-  <div style="font-size:19px;font-weight:800">Bonjour <span id="accountName"></span> !</div>
+  <div style="font-size:19px;font-weight:800">Compte de <span id="accountName"></span></div>
   <div style="font-size:13px;opacity:.9">Ton espace personnel est enregistré localement sur cet appareil.</div><div id="accountIdLabel" style="font-size:12px;margin-top:5px"></div><div id="accountEmailLabel" style="font-size:12px;opacity:.9"></div>
   <div id="learnedCount" style="font-size:12px;color:#ffe3f1;margin-top:4px"></div>
  </div>
@@ -1524,8 +1524,11 @@ async function askAssistant(q){
       'Vérifie la cohérence des dates, nombres, unités et conclusions avant de répondre. Si tu ne sais pas, dis-le clairement et propose une façon fiable de vérifier.',
       'Pour les sujets de santé et de cycle menstruel, sois particulièrement prudente : aucune affirmation de diagnostic, aucune certitude sur une grossesse ou une maladie à partir de symptômes seuls; explique les limites et conseille un professionnel en cas de signe préoccupant.',
       'Respecte la confidentialité : ne demande pas de données personnelles inutiles et n’expose pas les informations privées d’un autre compte.',
-      'Ne révèle pas de raisonnement interne détaillé. Présente uniquement la conclusion, les éléments utiles et une explication compréhensible.'
+      'Ne révèle pas de raisonnement interne détaillé. Présente uniquement la conclusion, les éléments utiles et une explication compréhensible.',
+       'Ne salue jamais spontanément et ne commence pas une réponse par bonjour, salut, coucou ou une formule de bienvenue si le message utilisateur ne contient pas lui-même une salutation.',
+       'Si le premier message de l’utilisateur est une salutation, réponds naturellement à cette salutation. Pour toute autre demande, commence directement par la réponse utile.'
      ],
+      greetingPolicy:'Saluer uniquement en réponse à une salutation explicite de l’utilisateur; aucune salutation automatique à l’ouverture ou au début d’un échange non salué.',
      conversationStyle:{
       language:'Français naturel, simple et correct; reprendre les mots de l’utilisateur sans le caricaturer.',
       tone:'Chaleureux, respectueux, calme et non jugeant; tutoiement par défaut sauf préférence contraire.',
@@ -1652,8 +1655,7 @@ function refreshAccountUI(){
  if(name)$('accountName').textContent=name;
  const id=$('accountIdLabel');if(id)id.textContent=s&&s.accountId?'Identifiant Mon Cycle : '+s.accountId:'';
  const em=$('accountEmailLabel');if(em)em.textContent=s&&s.email?s.email+(s.local?' · compte sur cet appareil':''):'';
- $('hello').textContent=name?`Bonjour ${name}, bienvenue dans ton espace bien-être.`:'Bienvenue dans ton espace bien-être.';
- const intro=document.querySelector('.chat-intro b');if(intro)intro.textContent=name?`Bonjour ${name} 🌸`:'Bonjour 🌸';
+  $('hello').textContent='';
  if(!name)accountTab('login');
  refreshLearnedCount();refreshPrefsUI();refreshSupportLabel();accountError('');
 }
@@ -2806,10 +2808,8 @@ body.mc-reduce-motion *,body.mc-reduce-motion *::before,body.mc-reduce-motion *:
   let data='';try{data=localStorage.getItem(PHOTO_KEY)||''}catch(e){}
   photo.innerHTML=data?'<img alt="Photo de profil" src="'+data+'">':'🌸';
   nameEl.textContent=name||'Ton espace personnel';
-  const hour=new Date().getHours();
-  const salutation=hour<12?'Bonjour':hour<18?'Bon après-midi':'Bonsoir';
-  greet.textContent=name?salutation+' 🌸':'Bienvenue 🌸';
-  sub.textContent=name?'Ravie de te retrouver aujourd’hui.':'Crée ton profil pour personnaliser ton accueil.';
+   greet.textContent='';
+   sub.textContent='Tes informations et tes outils, au même endroit.';
  }
  window.updateMonCycleHomeProfile=updateHomeProfile;
  document.addEventListener('DOMContentLoaded',updateHomeProfile);
@@ -3271,6 +3271,7 @@ body.glodi-modal-open{overflow:hidden!important}
 </script>
 
 <script src="./auth-client.js"></script>
+<script src="./glodi-ai-conversation.js"></script>
 </body></html>
 
 
