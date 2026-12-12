@@ -228,7 +228,9 @@ export default {
         return withCors(new Response(null, { status: 204 }), origin);
       }
       try {
-        if (url.pathname === "/api/knowledge/conversations") {\n          return withCors(await conversationLibrary(request), origin);\n        }\n        if (url.pathname === "/api/knowledge/medlineplus") {
+        if (url.pathname === "/api/knowledge/conversations") {
+          return withCors(await conversationLibrary(request), origin);
+        }\n        if (url.pathname === "/api/knowledge/medlineplus") {
           return withCors(await referenceLibrary(request), origin);
         }
         return withCors(await api(request, env), origin);
