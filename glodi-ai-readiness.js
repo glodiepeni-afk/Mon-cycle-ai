@@ -1,34 +1,57 @@
 /* Glodi AI — diagnostics locaux, vérifications et auto-tests non destructifs. */
 (function(){
  'use strict';
- const VERSION='1.0.0';
+ const VERSION='1.1.0';
  function check(){
+  const french=window.MonCycleFrench,health=window.MonCycleHealthKnowledge,memory=window.MonCycleUserMemory,reasoning=window.GlodiReasoning,developer=window.GlodiAIDeveloper;
   const checks=[
-   {name:'Moteur de français',ok:!!window.MonCycleFrench,detail:window.MonCycleFrench?'chargé':'absent'},
-   {name:'Base santé hors ligne',ok:!!window.MonCycleHealthKnowledge,detail:window.MonCycleHealthKnowledge?'chargée':'absente'},
-   {name:'Mémoire utilisateur',ok:!!window.MonCycleUserMemory,detail:window.MonCycleUserMemory?'chargée':'absente'},
-   {name:'Moteur de raisonnement',ok:!!window.GlodiReasoning,detail:window.GlodiReasoning?'chargé':'absent'},
-   {name:'Profil développeur',ok:!!window.GlodiAIDeveloper,detail:window.GlodiAIDeveloper?'chargé':'absent'},
-   {name:'Service Worker',ok:'serviceWorker' in navigator,detail:('serviceWorker' in navigator)?'pris en charge par ce navigateur':'non pris en charge'}
+   {name:'Moteur de français',ok:!!(french&&typeof french.conjugate==='function'),detail:french?'chargé · '+(french.encyclopediaCount||0)+' entrées encyclopédiques':'absent'},
+   {name:'Base santé hors ligne',ok:!!health,detail:health?'chargée · '+health.topics+' fiches':'absente'},
+   {name:'Mémoire utilisateur',ok:!!(memory&&typeof memory.get==='function'&&typeof memory.remember==='function'),detail:memory?'chargée · lecture et apprentissage disponibles':'absente'},
+   {name:'Moteur de raisonnement',ok:!!(reasoning&&typeof reasoning.explain==='function'),detail:reasoning?'chargé · '+(reasoning.stats().topics||0)+' domaines':'absent'},
+   {name:'Profil développeur',ok:!!(developer&&developer.name&&developer.company),detail:developer?'chargé':'absent'},
+   {name:'Service Worker',ok:'serviceWorker' in navigator,detail:('serviceWorker' in navigator)?'pris en charge par ce navigateur':'non pris en charge'},
+   {name:'Application contrôlée hors ligne',ok:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),detail:navigator.serviceWorker&&navigator.serviceWorker.controller?'service worker actif sur cette page':'pas encore actif · recharge après la première ouverture en ligne'}
   ];
   let storage=false;
   try{const k='glodi-ai-healthcheck';localStorage.setItem(k,'ok');storage=localStorage.getItem(k)==='ok';localStorage.removeItem(k)}catch(e){}
   checks.push({name:'Stockage local',ok:storage,detail:storage?'écriture et lecture disponibles':'stockage bloqué ou saturé'});
-  return {version:VERSION,offline:true,ready:checks.every(x=>x.ok),checks,reasoning:window.GlodiReasoning&&window.GlodiReasoning.stats?window.GlodiReasoning.stats():null,health:window.MonCycleHealthKnowledge?{topics:window.MonCycleHealthKnowledge.topics}:null,french:window.MonCycleFrench?{topics:window.MonCycleFrench.encyclopediaCount}:null};
+  let memoryStats=null;
+  try{memoryStats=memory&&memory.stats?memory.stats():null}catch(e){}
+  return {version:VERSION,offline:true,ready:checks.every(x=>x.ok),checks,modules:{french:french&&french.version||null,health:health&&health.version||null,memory:memory&&memory.version||null,reasoning:reasoning&&reasoning.version||null},memory:memoryStats,reasoning:reasoning&&reasoning.stats?reasoning.stats():null};
  }
  async function selfTest(){
   const tests=[];
   const ask=typeof window.askAssistant==='function'?window.askAssistant:null;
   if(!ask)return {passed:false,tests:[{name:'Interface de dialogue',ok:false,detail:'askAssistant absent'}]};
-  const cases=[
-   {name:'Réponse de français hors ligne',question:'Que veut dire bienveillance ?',check:r=>!!(r&&r.text&&r.text.length>20)},
-   {name:'Raisonnement général',question:'Comment fonctionne un algorithme ?',check:r=>!!(r&&r.text&&/algorithme|instructions|etapes/i.test(r.text))},
-   {name:'Priorité aux connaissances santé',question:'Pourquoi les règles peuvent-elles être douloureuses ?',check:r=>!!(r&&r.text&&r.text.length>35)}
-  ];
-  for(const test of cases){
-   try{const result=await ask(test.question);tests.push({name:test.name,ok:!!test.check(result),detail:result&&result.src?result.src:'aucune source indiquée'})}
-   catch(e){tests.push({name:test.name,ok:false,detail:String(e&&e.message||e)})}
+  async function run(name,fn){
+   try{const result=await fn();tests.push({name,ok:!!result.ok,detail:result.detail||''})}
+   catch(e){tests.push({name,ok:false,detail:String(e&&e.message||e)})}
   }
+  await run('Réponse de français hors ligne',async()=>{
+   const r=await ask('Que veut dire bienveillance ?');
+   return {ok:!!(r&&r.text&&r.text.length>20),detail:r&&r.src||'aucune source indiquée'};
+  });
+  await run('Conjugaison française',async()=>{
+   const forms=window.MonCycleFrench&&window.MonCycleFrench.conjugate('être','present');
+   return {ok:Array.isArray(forms)&&forms.length===6&&forms[0]==='suis'&&forms[5]==='sont',detail:Array.isArray(forms)?forms.join(' · '):'moteur de conjugaison indisponible'};
+  });
+  await run('Calcul hors ligne',async()=>{
+   const r=await ask('Combien font 17 plus 25 ?');
+   return {ok:!!(r&&r.text&&/42/.test(r.text)),detail:r&&r.src||'aucune source indiquée'};
+  });
+  await run('Raisonnement général',async()=>{
+   const r=window.GlodiReasoning&&window.GlodiReasoning.explain('Comment fonctionne un algorithme ?');
+   return {ok:!!(r&&/algorithme|instructions|etapes/i.test(r)),detail:r?'explication locale produite':'aucune explication produite'};
+  });
+  await run('Priorité aux connaissances santé',async()=>{
+   const r=await ask('Pourquoi les règles peuvent-elles être douloureuses ?');
+   return {ok:!!(r&&r.text&&r.text.length>35),detail:r&&r.src||'aucune source indiquée'};
+  });
+  await run('Identité du développeur',async()=>{
+   const d=window.GlodiAIDeveloper;
+   return {ok:!!(d&&d.name&&d.company&&d.github),detail:d?d.name+' · '+d.company:'profil développeur absent'};
+  });
   return {passed:tests.every(x=>x.ok),tests};
  }
  window.GlodiAIStatus={version:VERSION,check,selfTest};
