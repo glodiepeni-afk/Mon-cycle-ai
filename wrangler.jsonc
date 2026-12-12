@@ -7,5 +7,12 @@
     "directory": "./",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mon-cycle-db",
+      "database_id": "e7c5edad-46b9-4f34-b830-2d2c7c3970d2"
+    }
+  ]
 }
