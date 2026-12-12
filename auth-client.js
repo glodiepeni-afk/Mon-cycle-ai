@@ -2,7 +2,7 @@
    Les données du navigateur sont chiffrées avant leur envoi à D1. */
 (() => {
   "use strict";
-  const API = window.Capacitor?.isNativePlatform?.() ? "https://mon-cycle-v11.glodiepeni.workers.dev/api" : "/api";
+  const API = (window.MCNative?.Capacitor?.isNativePlatform?.() || window.Capacitor?.isNativePlatform?.()) ? "https://mon-cycle-v11.glodiepeni.workers.dev/api" : "/api";
   let sessionToken = null;
   const TERMS_KEY = "mon-cycle-terms-accepted-v1";
   const TERMS_VERSION = "1.0";
