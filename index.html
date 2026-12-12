@@ -3134,6 +3134,59 @@ window.runGlodiSelfTest=async function(){
  refresh();
 })();
 </script>
+
+<style id="glodi-settings-window-style">
+#glodiSettingsBackdrop{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,10,25,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#glodiSettingsBackdrop.open{display:flex}
+#glodiSettingsDialog{width:min(100%,560px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#fffafd;color:#342a3b;border:1px solid #eadce8;border-radius:24px;padding:18px;box-shadow:0 24px 80px #160d2480}
+#glodiSettingsDialog h2,#glodiSettingsDialog h3,#glodiSettingsDialog label{color:#342a3b}
+#glodiSettingsDialog .glodi-settings-top{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -18px 14px;padding:15px 18px;background:#fffafd;border-bottom:1px solid #eee3ed;border-radius:24px 24px 0 0}
+#glodiSettingsDialog .glodi-settings-top h2{margin:0;font-size:19px}
+#glodiSettingsDialog .glodi-settings-close{width:40px;height:40px;border:0;border-radius:50%;background:#f4eaf1;color:#743b60;font-size:22px}
+#glodiSettingsDialog .glodi-settings-content{min-width:0}
+#glodiSettingsDialog .glodi-settings-content> :first-child{margin-top:0}
+#glodiSettingsDialog button{max-width:100%}
+#glodiSettingsOpen{flex:none;border:1px solid #eadce8;border-radius:13px;background:#fff;color:#85466b;padding:9px 12px;font-weight:700}
+body.glodi-settings-open{overflow:hidden!important}
+</style>
+<div id="glodiSettingsBackdrop" aria-hidden="true">
+ <div id="glodiSettingsDialog" role="dialog" aria-modal="true" aria-labelledby="glodiSettingsTitle">
+  <div class="glodi-settings-top"><h2 id="glodiSettingsTitle">Personnaliser Glodi AI</h2><button class="glodi-settings-close" type="button" aria-label="Fermer">×</button></div>
+  <div class="glodi-settings-content" id="glodiSettingsContent"></div>
+ </div>
+</div>
+<script id="glodi-settings-window-runtime">
+(function(){
+ const backdrop=document.getElementById('glodiSettingsBackdrop'),dialog=document.getElementById('glodiSettingsDialog'),content=document.getElementById('glodiSettingsContent');
+ if(!backdrop||!dialog||!content)return;
+ const closeBtn=dialog.querySelector('.glodi-settings-close');
+ function open(){backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('glodi-settings-open')}
+ function close(){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-settings-open')}
+ closeBtn.addEventListener('click',close);
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ function findPanel(){
+  const candidates=[...document.querySelectorAll('h1,h2,h3,h4,strong,div,p')].filter(el=>el!==document.getElementById('glodiSettingsTitle')&&!backdrop.contains(el)&&el.children.length<3&&/personnaliser glodi ai/i.test((el.textContent||'').trim()));
+  if(!candidates.length)return false;
+  const heading=candidates[0];
+  let panel=heading.closest('.card')||heading.closest('section')||heading.parentElement?.parentElement||heading.parentElement;
+  if(!panel||panel===document.body||panel.contains(backdrop))return false;
+  const chatTools=document.querySelector('#chatShell .chat-tools');
+  if(chatTools&&!document.getElementById('glodiSettingsOpen')){
+   const btn=document.createElement('button');btn.type='button';btn.id='glodiSettingsOpen';btn.textContent='⚙️ Personnaliser';btn.setAttribute('aria-label','Ouvrir les réglages de Glodi AI');btn.addEventListener('click',open);chatTools.appendChild(btn);
+  }
+  content.appendChild(panel);
+  return true;
+ }
+ if(!findPanel()){
+  const observer=new MutationObserver(()=>{if(findPanel())observer.disconnect()});
+  observer.observe(document.body,{childList:true,subtree:true});
+  setTimeout(()=>observer.disconnect(),12000);
+ }
+ window.openGlodiSettings=open;
+})();
+</script>
+
 <script src="./auth-client.js"></script>
 </body></html>
 
