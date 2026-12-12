@@ -154,6 +154,26 @@ async function api(request, env) {
   }
   return json({ error: "Route introuvable." }, 404);
 }
+/* Proxy du corpus conversationnel OpenAssistant OASST1 (Apache-2.0). */
+async function conversationLibrary(request) {
+  if (request.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
+  const cache = caches.default;
+  const cacheKey = new Request(new URL("/__glodi_cache/oasst1-ready-messages.jsonl.gz", request.url).toString());
+  try { const cached = await cache.match(cacheKey); if (cached) return cached; } catch (_) {}
+  const source = "https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/main/2023-04-12_oasst_ready.messages.jsonl.gz";
+  const upstream = await fetch(source, { headers: { "Accept": "application/octet-stream" } });
+  if (!upstream.ok) return json({ error: "Corpus OpenAssistant momentanément inaccessible." }, 502);
+  const headers = new Headers(upstream.headers);
+  headers.set("Content-Type", "application/gzip");
+  headers.set("Content-Disposition", "inline; filename=oasst1-ready.messages.jsonl.gz");
+  headers.set("Cache-Control", "public, max-age=604800");
+  headers.set("X-Glodi-Reference-Source", "OpenAssistant OASST1");
+  headers.set("X-Glodi-Reference-License", "Apache-2.0");
+  const response = new Response(upstream.body, { status: 200, headers });
+  try { await cache.put(cacheKey, response.clone()); } catch (error) { console.warn("OASST1 edge cache:", error); }
+  return response;
+}
+
 /* Proxy et cache de la base de référence MedlinePlus (>24 Mo). */
 async function referenceLibrary(request) {
   if (request.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
@@ -208,7 +228,7 @@ export default {
         return withCors(new Response(null, { status: 204 }), origin);
       }
       try {
-        if (url.pathname === "/api/knowledge/medlineplus") {
+        if (url.pathname === "/api/knowledge/conversations") {\n          return withCors(await conversationLibrary(request), origin);\n        }\n        if (url.pathname === "/api/knowledge/medlineplus") {
           return withCors(await referenceLibrary(request), origin);
         }
         return withCors(await api(request, env), origin);
