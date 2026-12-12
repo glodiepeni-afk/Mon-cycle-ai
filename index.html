@@ -3149,7 +3149,7 @@ window.runGlodiSelfTest=async function(){
 };
 </script>
 
-<div class="glodi-modal-backdrop" id="mcCustomizeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mcCustomizeTitle">
+<div class="glodi-modal-backdrop" id="mcCustomizeModal" aria-hidden="true">
  <section class="glodi-modal" role="dialog" aria-modal="true" aria-labelledby="mcCustomizeTitle">
   <div class="mc-modal-head"><h2 id="mcCustomizeTitle">Personnaliser Glodi AI</h2><button class="mc-modal-close" type="button" data-mc-close aria-label="Fermer">✕</button></div>
   <p class="mc-modal-note">Choisis ton avatar et l’ambiance de tes conversations. Tes préférences restent enregistrées sur cet appareil.</p>
@@ -3182,7 +3182,6 @@ window.runGlodiSelfTest=async function(){
  function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});const chat=document.getElementById('chat');if(chat)chat.style.setProperty('--mc-chat-bg',selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
  function open(){selectedAvatar=localStorage.getItem('glodi-avatar')||selectedAvatar;selectedWall=localStorage.getItem('glodi-chat-wall')||selectedWall;refresh();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}
  function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
- document.querySelectorAll('[data-mc-open]').forEach(b=>b.addEventListener('click',open));
  modal.querySelectorAll('[data-mc-close]').forEach(b=>b.addEventListener('click',close));
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.getElementById('mcSaveCustomize').addEventListener('click',apply);
@@ -3260,8 +3259,6 @@ body.glodi-modal-open{overflow:hidden!important}
  if(diag&&diagSlot){diag.hidden=false;diagSlot.appendChild(diag)}
  const status=document.getElementById('offlineModelStatus'),statusSlot=document.getElementById('glodiOfflineStatusSlot');
  if(status&&statusSlot){status.hidden=false;if(!status.textContent.trim())status.textContent='Le mode IA légère n’a pas encore été lancé.';statusSlot.appendChild(status)}
- const oldAvatarTrigger=document.querySelector('[data-mc-open]');
- if(oldAvatarTrigger)oldAvatarTrigger.addEventListener('click',window.openGlodiCustomization);
  const customize=document.getElementById('mcCustomizeModal');
  if(customize)customize.querySelectorAll('[data-mc-close]').forEach(b=>b.addEventListener('click',closeAll));
  const save=document.getElementById('mcSaveCustomize');
