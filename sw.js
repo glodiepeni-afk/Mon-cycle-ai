@@ -1,6 +1,6 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v19';;
+const CACHE='mon-cycle-shell-v20';;
 const CORE=[
  './',
  './index.html',
@@ -14,6 +14,7 @@ const CORE=[
  './glodi-ai-reasoning.js',
  './glodi-ai-readiness.js',
  './glodi-ai-conversation.js',
+ './glodi-ai-reference-library.js',
  './avatars/glodi-avatars.webp',
  './worker.js'
 ];
@@ -36,6 +37,19 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET')return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
+ if(url.pathname==='/api/knowledge/medlineplus'){
+  event.respondWith((async()=>{
+   const libraryCache=await caches.open('mon-cycle-reference-v1');
+   const cached=await libraryCache.match(request);
+   if(cached)return cached;
+   try{
+    const fresh=await fetch(request);
+    if(fresh&&fresh.ok)await libraryCache.put(request,fresh.clone());
+    return fresh;
+   }catch(e){return cached||new Response('Bibliothèque de référence non disponible hors ligne.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
+  })());
+  return;
+ }
  if(url.pathname.startsWith('/api/')||url.pathname.includes('/api/assistant'))return;
  if(request.mode==='navigate'){
   event.respondWith((async()=>{
