@@ -1,4 +1,4 @@
 {
-  "version": "8.4.0",
-  "notes": "Nouvelle organisation du profil : le bouton Déconnexion est maintenant dans sa propre section. Le logo Mon Cycle AI reste uniquement sur l’accueil pour libérer de l’espace dans les autres rubriques. Vérification des mises à jour renforcée."
+  "version": "8.5.0",
+  "notes": "Nouveaux rappels personnalisés : prochaines règles, début de la fenêtre fertile, ovulation estimée, rappel quotidien du journal et alerte de retard. Les dates restent des estimations."
 }
