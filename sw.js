@@ -1,6 +1,6 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v8';
+const CACHE='mon-cycle-shell-v9';
 const CORE=[
  './',
  './index.html',
@@ -11,6 +11,7 @@ const CORE=[
  './avatars/glodi-avatars.webp',
  './glodi-ai-reasoning.js',
  './glodi-ai-readiness.js',
+ './glodi-ai-conversation.js',
  './worker.js'
 ];
 self.addEventListener('install',event=>{
