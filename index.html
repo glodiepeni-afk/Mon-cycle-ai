@@ -484,6 +484,38 @@ label{color:#d6d0ef!important}
 #pwaInstallHelp .pwa-close{width:100%;margin-top:10px}
 @media(display-mode:standalone){#pwaInstallBar{display:none!important}}
 </style>
+
+<style id="glodi-chat-wall-fix">
+/* Le fond choisi par l'utilisateur prévaut sur les anciens styles clairs. */
+#chatShell,#conversationMount>.chat-shell,.conversation-panel{
+ background:var(--mc-chat-bg,linear-gradient(135deg,#090617,#402078,#121b43))!important;
+}
+#chatShell .chat-window,#conversationMount .chat-window,.conversation-panel .chat-window{
+ background:var(--mc-chat-bg,linear-gradient(135deg,#090617,#402078,#121b43))!important;
+ background-image:var(--mc-chat-bg,linear-gradient(135deg,#090617,#402078,#121b43))!important;
+}
+#chatShell .chat-compose,#conversationMount .chat-compose,.conversation-panel .chat-compose,
+#conversationMount .quick-wrap{
+ background:rgba(17,16,29,.88)!important;
+ border-color:rgba(255,255,255,.15)!important;
+ color:#f4f2ff!important;
+}
+#chatShell .chat-compose textarea,#conversationMount .chat-compose textarea,
+.conversation-panel .chat-compose textarea{
+ background:rgba(255,255,255,.10)!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.2)!important;
+}
+#chatShell .chat-compose textarea::placeholder,#conversationMount .chat-compose textarea::placeholder{color:#d4cce8!important}
+#conversationMount .chat-disclaimer{background:rgba(17,16,29,.88)!important;color:#d4cce8!important}
+#chatShell .assistant-msg.bot,#conversationMount .assistant-msg.bot{
+ background:rgba(35,30,57,.94)!important;color:#f5f1ff!important;
+ border:1px solid rgba(255,255,255,.16)!important;
+ -webkit-text-fill-color:#f5f1ff!important;
+}
+#chatShell .assistant-msg.user,#conversationMount .assistant-msg.user{
+ background:linear-gradient(125deg,#743be2,#3b55c9)!important;color:#fff!important;
+}
+</style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
@@ -3202,7 +3234,7 @@ window.runGlodiSelfTest=async function(){
  avatarChoices.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='mc-avatar-choice';b.dataset.avatar=v;b.innerHTML='<span>'+v+'</span><small>Avatar '+String(i+1).padStart(2,'0')+'</small>';b.addEventListener('click',()=>{selectedAvatar=v;refresh()});avatarGrid.appendChild(b)});
  walls.forEach(([name,bg])=>{const b=document.createElement('button');b.type='button';b.className='mc-wall-choice';b.dataset.wall=bg;b.textContent=name;b.style.background=bg;b.addEventListener('click',()=>{selectedWall=bg;refresh()});wallGrid.appendChild(b)});
  function refresh(){avatarGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selectedAvatar));wallGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.wall===selectedWall))}
- function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});const chat=document.getElementById('chat');if(chat)chat.style.setProperty('--mc-chat-bg',selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
+ function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});applyChatWall(selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
  function open(){selectedAvatar=localStorage.getItem('glodi-avatar')||selectedAvatar;selectedWall=localStorage.getItem('glodi-chat-wall')||selectedWall;refresh();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}
  function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
  modal.querySelectorAll('[data-mc-close]').forEach(b=>b.addEventListener('click',close));
@@ -3210,7 +3242,7 @@ window.runGlodiSelfTest=async function(){
  document.getElementById('mcSaveCustomize').addEventListener('click',apply);
  modal.querySelectorAll('[data-mc-tab]').forEach(b=>b.addEventListener('click',()=>{modal.querySelectorAll('[data-mc-tab]').forEach(x=>x.classList.toggle('active',x===b));const avatars=b.dataset.mcTab==='avatars';document.getElementById('mcAvatarPanel').hidden=!avatars;document.getElementById('mcWallPanel').hidden=avatars}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
- try{const saved=localStorage.getItem('glodi-avatar');if(saved){selectedAvatar=saved;document.querySelectorAll('.bot-avatar,.big-avatar,.avatar,#homeProfilePhoto').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=saved})}const wall=localStorage.getItem('glodi-chat-wall');if(wall){selectedWall=wall;const chat=document.getElementById('chat');if(chat)chat.style.setProperty('--mc-chat-bg',wall)}}catch(e){}
+ try{const saved=localStorage.getItem('glodi-avatar');if(saved){selectedAvatar=saved;document.querySelectorAll('.bot-avatar,.big-avatar,.avatar,#homeProfilePhoto').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=saved})}const wall=localStorage.getItem('glodi-chat-wall');if(wall)selectedWall=wall;applyChatWall(selectedWall)}catch(e){}
  refresh();
 })();
 </script>
@@ -3316,6 +3348,29 @@ body.glodi-modal-open{overflow:hidden!important}
   btn.addEventListener('click',async()=>{if(!deferred){instructions.innerHTML='<p>Dans le menu de ton navigateur, choisis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.</p>';openHelp();return}deferred.prompt();await deferred.userChoice;deferred=null;bar.classList.remove('visible')});
   window.addEventListener('appinstalled',()=>bar.classList.remove('visible'));
  }
+})();
+</script>
+
+<script id="glodi-chat-wall-runtime">
+(function(){
+ function applyChatWall(wall){
+  if(!wall)return;
+  document.documentElement.style.setProperty('--mc-chat-bg',wall);
+  const targets=document.querySelectorAll('#chat,#chatHistoryPanel,.chat-window,#chatShell,#conversationMount>.chat-shell,.conversation-panel');
+  targets.forEach(el=>{
+   el.style.setProperty('--mc-chat-bg',wall);
+   if(el.matches('.chat-window,#chat,#chatHistoryPanel')){
+    el.style.setProperty('background',wall,'important');
+    el.style.setProperty('background-image',wall,'important');
+   }
+  });
+ }
+ window.applyGlodiChatWall=applyChatWall;
+ try{const saved=localStorage.getItem('glodi-chat-wall');if(saved)applyChatWall(saved)}catch(e){}
+ const observer=new MutationObserver(()=>{
+  try{const saved=localStorage.getItem('glodi-chat-wall');if(saved)applyChatWall(saved)}catch(e){}
+ });
+ if(document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
