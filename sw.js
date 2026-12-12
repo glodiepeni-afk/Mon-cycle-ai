@@ -1,6 +1,6 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v4';
+const CACHE='mon-cycle-shell-v5';
 const CORE=[
  './',
  './index.html',
