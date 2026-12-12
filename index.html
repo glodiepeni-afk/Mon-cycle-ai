@@ -516,6 +516,7 @@ label{color:#d6d0ef!important}
  background:linear-gradient(125deg,#743be2,#3b55c9)!important;color:#fff!important;
 }
 </style>
+<style id="mc-auth-early-guard">body:not(.mc-auth-ready)>:not(#mcAuthGate){visibility:hidden}</style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
@@ -3326,7 +3327,7 @@ body.glodi-modal-open{overflow:hidden!important}
 })();
 </script>
 
-<script src="./auth-client.js"></script>
+<script src="./auth-client.js?v=20261212-2"></script>
 <script src="./glodi-ai-conversation.js"></script>
 
 <script id="pwa-install-runtime">
