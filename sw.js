@@ -48,10 +48,9 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   const cached=await cache.match(request);
-  if(cached)return cached;
   try{
    const fresh=await fetch(request);
-   if(fresh&&fresh.ok&&url.pathname.match(/\.(js|css|json|webmanifest)$/i))cache.put(request,fresh.clone());
+   if(fresh&&fresh.ok&&url.pathname.match(/\.(js|css|json|webmanifest)$/i))await cache.put(request,fresh.clone());
    return fresh;
   }catch(e){return cached||Response.error()}
  })());
