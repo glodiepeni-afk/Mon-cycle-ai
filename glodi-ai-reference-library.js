@@ -1,5 +1,5 @@
 /* Glodi AI — bibliothèque de référence médicale MedlinePlus.
-   Le fichier source (>24 Mo) est téléchargé une fois à la première question de santé,
+   Le fichier source (>24 Mo) est téléchargé à la première question de santé,
    puis conservé par le Service Worker. Le contenu anglais/espagnol sert de référence
    au moteur distant ; la base française embarquée reste prioritaire hors ligne. */
 (function(){
@@ -13,30 +13,31 @@
  let loadPromise=null;
  const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim();
  const translations=[
-  [/regles?|menstruation|menstruel|cycle menstruel/g,'menstruation menstrual period menstruation menstruacion regla ciclo menstrual'],
-  [/ovulation|ovuler|ovulatoire/g,'ovulation ovulate ovulacion'],
-  [/grossesse|enceinte|gestation/g,'pregnancy pregnant embarazo'],
-  [/fertilite|fertile|fecondite/g,'fertility fertile fertilidad'],
-  [/douleur|crampe|pelvien|pelvienne/g,'pain cramp pelvic dolor calambre pelvico'],
-  [/contraception|contraceptif|pilule/g,'contraception birth control contraceptive anticoncepcion'],
-  [/endometriose/g,'endometriosis endometriosis'],
-  [/sopk|ovaires polykystiques/g,'pcos polycystic ovary syndrome ovario poliquistico'],
-  [/infection|infectieux|infectieuse/g,'infection infectious infeccion'],
-  [/anemie|fer|fatigue/g,'anemia iron fatigue anemia hierro cansancio'],
-  [/sommeil|insomnie/g,'sleep insomnia sueno insomnio'],
-  [/nutrition|alimentation|alimentaire/g,'nutrition diet food nutricion alimentacion'],
-  [/diabete/g,'diabetes diabetes'],
-  [/tension arterielle|hypertension/g,'blood pressure hypertension presion arterial'],
-  [/cancer|tumeur/g,'cancer tumor cancer tumor'],
-  [/menopause/g,'menopause menopause'],
-  [/allaitement/g,'breastfeeding lactancia'],
-  [/vagin|vaginal|vulve/g,'vagina vaginal vulva vagina vulva'],
-  [/uterus|uterin|endometre/g,'uterus uterine endometrium utero endometrio']
+  [/regles?|menstruation|menstruel|cycle menstruel/,'menstruation menstrual period menstruacion regla ciclo menstrual'],
+  [/ovulation|ovuler|ovulatoire/,'ovulation ovulate ovulacion'],
+  [/grossesse|enceinte|gestation/,'pregnancy pregnant embarazo'],
+  [/fertilite|fertile|fecondite/,'fertility fertile fertilidad'],
+  [/douleur|crampe|pelvien|pelvienne/,'pain cramp pelvic dolor calambre pelvico'],
+  [/contraception|contraceptif|pilule/,'contraception birth control contraceptive anticoncepcion'],
+  [/endometriose/,'endometriosis'],
+  [/sopk|ovaires polykystiques/,'pcos polycystic ovary syndrome ovario poliquistico'],
+  [/infection|infectieux|infectieuse/,'infection infectious infeccion'],
+  [/anemie|fer|fatigue/,'anemia iron fatigue anemia hierro cansancio'],
+  [/sommeil|insomnie/,'sleep insomnia sueno insomnio'],
+  [/nutrition|alimentation|alimentaire/,'nutrition diet food nutricion alimentacion'],
+  [/diabete/,'diabetes'],
+  [/tension arterielle|hypertension/,'blood pressure hypertension presion arterial'],
+  [/cancer|tumeur/,'cancer tumor'],
+  [/menopause/,'menopause'],
+  [/allaitement/,'breastfeeding lactancia'],
+  [/vagin|vaginal|vulve/,'vagina vaginal vulva'],
+  [/uterus|uterin|endometre/,'uterus uterine endometrium utero endometrio']
  ];
  function expand(q){
-  let out=normalize(q);
-  for(const [re,words] of translations)if(re.test(out))out+=' '+words;
-  return [...new Set(out.split(' ').filter(x=>x.length>2))];
+  const out=normalize(q);
+  let expanded=out;
+  for(const [re,words] of translations)if(re.test(out))expanded+=' '+words;
+  return [...new Set(expanded.split(' ').filter(x=>x.length>2))];
  }
  function decode(s){
   return String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1')
@@ -77,7 +78,7 @@
    if(!response.ok)throw new Error('Téléchargement de la bibliothèque impossible (HTTP '+response.status+').');
    const declared=Number(response.headers.get('content-length')||0);
    const xml=await response.text();
-   const actual=new TextEncoder().encode(xml).byteLength;
+   const actual=xml.length;
    if((declared&&declared<MIN_BYTES)||actual<MIN_BYTES)throw new Error('Le fichier de référence reçu est incomplet ou inférieur à 24 Mo.');
    state='indexing';
    const parsed=parse(xml);
