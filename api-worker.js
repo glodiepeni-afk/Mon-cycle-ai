@@ -2,7 +2,7 @@
    Les données personnelles synchronisées doivent être chiffrées dans le navigateur. */
 const SESSION_COOKIE = "__Host-moncycle_session";
 const SESSION_DAYS = 30;
-const PASSWORD_ITERATIONS = 310000;
+const PASSWORD_ITERATIONS = 100000;
 const encoder = new TextEncoder();
 
 function json(data, status = 200, headers = {}) {
@@ -152,10 +152,7 @@ export default {
         return await api(request, env);
       } catch (error) {
         console.error("Mon Cycle AI API error:", error);
-        return json({
-          error: "Erreur serveur. Réessaie plus tard.",
-          diagnostic: String(error && error.message ? error.message : error).slice(0, 500)
-        }, 500);
+        return json({ error: "Erreur serveur. Réessaie plus tard." }, 500);
       }
     }
     return env.ASSETS.fetch(request);
