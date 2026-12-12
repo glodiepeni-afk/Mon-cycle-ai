@@ -1,9 +1,11 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v10';
+const CACHE='mon-cycle-shell-v11';
 const CORE=[
  './',
  './index.html',
+ './manifest.webmanifest',
+ './icon.svg',
  './mon-cycle-french-engine.js',
  './mon-cycle-health-knowledge.js',
  './mon-cycle-user-memory.js',
