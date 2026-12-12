@@ -151,7 +151,11 @@ export default {
       try {
         return await api(request, env);
       } catch (error) {
-        return json({ error: "Erreur serveur. Réessaie plus tard." }, 500);
+        console.error("Mon Cycle AI API error:", error);
+        return json({
+          error: "Erreur serveur. Réessaie plus tard.",
+          diagnostic: String(error && error.message ? error.message : error).slice(0, 500)
+        }, 500);
       }
     }
     return env.ASSETS.fetch(request);
