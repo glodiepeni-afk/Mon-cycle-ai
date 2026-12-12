@@ -3267,6 +3267,80 @@ body.glodi-settings-open{overflow:hidden!important}
 })();
 </script>
 
+
+<style id="glodi-android-settings-fix">
+@media(max-width:700px){
+ #glodiSettingsBackdrop{padding:10px!important;align-items:center!important}
+ #glodiSettingsDialog{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 20px)!important;padding:14px!important;border-radius:20px!important}
+ #glodiSettingsDialog .glodi-settings-content{overflow-x:hidden!important}
+ #glodiSettingsContent .glodi-settings-panel{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ #glodiSettingsContent .glodi-settings-panel *{max-width:100%;box-sizing:border-box}
+ #glodiSettingsContent .glodi-settings-panel input[type=file]{width:100%!important}
+ #glodiSettingsContent .glodi-settings-panel button{min-height:44px!important}
+}
+#glodiSettingsContent .glodi-settings-panel{display:block!important}
+</style>
+<script id="glodi-android-settings-fix-runtime">
+(function(){
+ const backdrop=document.getElementById('glodiSettingsBackdrop');
+ const content=document.getElementById('glodiSettingsContent');
+ const tools=document.querySelector('#chatShell .chat-tools');
+ if(!backdrop||!content||!tools)return;
+ let panel=null;
+ function findAndMove(){
+   if(panel&&content.contains(panel))return true;
+   const candidates=[...document.querySelectorAll('body *')].filter(el=>{
+     if(backdrop.contains(el)||el.children.length>5)return false;
+     const t=(el.innerText||el.textContent||'').toLowerCase();
+     return t.includes('choisir un avatar') && (t.includes('fond d’écran du chat')||t.includes("fond d'écran du chat")||t.includes('choisir une ambiance'));
+   });
+   for(const leaf of candidates){
+     let node=leaf;
+     for(let depth=0;depth<12&&node&&node!==document.body;depth++,node=node.parentElement){
+       if(backdrop.contains(node)||node.closest('#chatShell'))continue;
+       const t=(node.innerText||node.textContent||'').toLowerCase();
+       const hasFile=!!node.querySelector('input[type="file"]');
+       const hasAction=!!node.querySelector('button');
+       if(t.includes('personnaliser glodi ai')&&t.includes('choisir un avatar')&&hasFile&&hasAction){
+         panel=node;
+         panel.classList.add('glodi-settings-panel');
+         content.appendChild(panel);
+         return true;
+       }
+     }
+   }
+   return false;
+ }
+ let trigger=document.getElementById('glodiSettingsOpen');
+ if(!trigger){
+   trigger=document.createElement('button');
+   trigger.type='button';trigger.id='glodiSettingsOpen';trigger.textContent='⚙️ Personnaliser';
+   tools.appendChild(trigger);
+ }
+ function open(){
+   findAndMove();
+   backdrop.classList.add('open');
+   backdrop.setAttribute('aria-hidden','false');
+   document.body.classList.add('glodi-settings-open');
+ }
+ function close(){
+   backdrop.classList.remove('open');
+   backdrop.setAttribute('aria-hidden','true');
+   document.body.classList.remove('glodi-settings-open');
+ }
+ trigger.addEventListener('click',open);
+ const closeButton=backdrop.querySelector('.glodi-settings-close');
+ if(closeButton)closeButton.addEventListener('click',close);
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ findAndMove();
+ const observer=new MutationObserver(()=>findAndMove());
+ observer.observe(document.body,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),12000);
+ window.openGlodiSettings=open;
+})();
+</script>
+
 <script src="./auth-client.js"></script>
 </body></html>
 
