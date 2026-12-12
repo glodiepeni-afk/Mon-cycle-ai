@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  const VERSION='1.0.0';
- const GREETING=/^(bonjour|bonsoir|salut|coucou|hello|hey|yo|cc)(\\b|\\s|[!.?])/i;
+ const GREETING=/^(bonjour|bonsoir|salut|coucou|hello|hey|yo|cc)(\b|\s|[!.?])/i;
  const KNOWLEDGE=[
   {id:'glodi-fr-accord-sujet-verbe',questions:['comment accorder le verbe avec le sujet','accord sujet verbe','regle accord verbe sujet'],answer:'Pour accorder un verbe, repère d’abord son sujet : le verbe prend la personne et le nombre du sujet. Exemple : « Les enfants jouent » (sujet pluriel) ; « L’enfant joue » (sujet singulier). Attention : le sujet peut être éloigné du verbe ou placé après lui.',source:'Glodi AI · français'},
   {id:'glodi-fr-accord-participe',questions:['comment accorder le participe passe','accord du participe passé','participe passé avec avoir et etre'],answer:'Avec « être », le participe passé s’accorde généralement avec le sujet : « Elles sont arrivées ». Avec « avoir », il ne s’accorde généralement pas avec le sujet : « Elles ont mangé ». Il s’accorde avec le complément d’objet direct lorsque celui-ci est placé avant le verbe : « Les pommes que j’ai mangées ». Il existe des cas particuliers.',source:'Glodi AI · français'},
