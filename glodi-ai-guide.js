@@ -7,6 +7,8 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const previousAsk=window.askAssistant;
 if(typeof previousAsk==='function')window.askAssistant=async function(q){
 const t=norm(q);
+if(/^(qui es tu|qui est tu|tu es qui|c est qui|comment tu t appelles|quel est ton nom|presente toi|parle moi de toi)$/.test(t)||/^(toi tu es qui|au fait qui es tu)$/.test(t))
+return {text:'Je suis Glodi AI, ton assistante intelligente intégrée à Mon Cycle AI. 🌸\n\nJe peux t’aider à comprendre ton cycle, utiliser les différentes rubriques de l’application, expliquer des mots, corriger le français, conjuguer des verbes, faire des calculs et répondre à de nombreuses questions grâce à mes connaissances intégrées. Je peux aussi retenir certaines préférences sur cet appareil lorsque la mémoire locale est disponible.\n\nJe suis conçue pour fonctionner même sans Internet avec mes modules hors ligne ; certaines réponses plus avancées peuvent toutefois nécessiter une connexion.\n\nMon rôle est de t’accompagner avec des réponses simples, utiles et respectueuses.',src:'local',support:false};
 if(/qui (a cree|a developpe|est le developpeur)|createur de (mon cycle|glodi ai)|qui est glodi epeni|references du developpeur|informations sur le developpeur/.test(t))
 return {text:'Glodi AI est intégré au projet Mon Cycle AI, créé et développé par Glodi Epeni au sein de Francis Glodi Company.\n\nRéférences du projet :\n• GitHub : '+DEV.github+'\n• Compte développeur : '+DEV.githubAccount+'\n• Application : '+DEV.app+'\n• Organisation : '+DEV.company+'\n• Adresse publiée dans l’application : '+DEV.location,src:'developer-profile',support:true};
 return previousAsk(q);
