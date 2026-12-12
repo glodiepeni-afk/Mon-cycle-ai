@@ -3237,7 +3237,7 @@ window.runGlodiSelfTest=async function(){
  avatarChoices.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='mc-avatar-choice';b.dataset.avatar=v;b.innerHTML='<span>'+v+'</span><small>Avatar '+String(i+1).padStart(2,'0')+'</small>';b.addEventListener('click',()=>{selectedAvatar=v;refresh()});avatarGrid.appendChild(b)});
  walls.forEach(([name,bg])=>{const b=document.createElement('button');b.type='button';b.className='mc-wall-choice';b.dataset.wall=bg;b.textContent=name;b.style.background=bg;b.addEventListener('click',()=>{selectedWall=bg;refresh()});wallGrid.appendChild(b)});
  function refresh(){avatarGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selectedAvatar));wallGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.wall===selectedWall))}
- function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});applyChatWall(selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
+ function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});if(typeof window.applyGlodiChatWall==='function')window.applyGlodiChatWall(selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
  function open(){selectedAvatar=localStorage.getItem('glodi-avatar')||selectedAvatar;selectedWall=localStorage.getItem('glodi-chat-wall')||selectedWall;refresh();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}
  function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
  modal.querySelectorAll('[data-mc-close]').forEach(b=>b.addEventListener('click',close));
@@ -3412,3 +3412,61 @@ body.glodi-modal-open{overflow:hidden!important}
  setTimeout(()=>observer.disconnect(),15000);
 })();
 </script>
+
+
+<style id="glodi-chat-wall-final-override">
+/* Le thème choisi s'applique à toute la fenêtre de conversation, y compris sur mobile. */
+.conversation-overlay .conversation-panel,
+.conversation-overlay #conversationMount,
+.conversation-overlay #conversationMount>.chat-shell,
+#chatShell,.chat-shell.messenger-shell{
+ background:var(--mc-chat-bg,linear-gradient(145deg,#11101d,#17152b))!important;
+ background-image:var(--mc-chat-bg,linear-gradient(145deg,#11101d,#17152b))!important;
+}
+.conversation-overlay #conversationMount .chat-window,
+#chatShell .chat-window,.messenger-shell .chat-window,
+#chatHistoryPanel{
+ background:var(--mc-chat-bg,linear-gradient(145deg,#11101d,#17152b))!important;
+ background-image:var(--mc-chat-bg,linear-gradient(145deg,#11101d,#17152b))!important;
+ color:#f4f2ff!important;
+}
+.conversation-overlay #conversationMount .quick-wrap,
+.conversation-overlay #conversationMount .chat-compose,
+.conversation-overlay #conversationMount .chat-disclaimer{
+ background:rgba(17,16,29,.94)!important;
+ color:#f4f2ff!important;
+ border-color:rgba(255,255,255,.14)!important;
+}
+.conversation-overlay #conversationMount .chat-compose textarea{
+ background:rgba(255,255,255,.09)!important;color:#fff!important;
+}
+.conversation-overlay #conversationMount .assistant-msg.bot{
+ background:rgba(35,30,57,.96)!important;color:#f5f1ff!important;
+ border-color:rgba(255,255,255,.16)!important;
+}
+</style>
+<script id="glodi-chat-wall-final-runtime">
+(function(){
+ function apply(wall){
+  if(!wall)return;
+  const root=document.documentElement;
+  root.style.setProperty('--mc-chat-bg',wall);
+  const selectors=['.conversation-panel','#conversationMount','#conversationMount>.chat-shell','#chatShell','.chat-shell.messenger-shell','.chat-window','#chat','#chatHistoryPanel'];
+  document.querySelectorAll(selectors.join(',')).forEach(el=>{
+   el.style.setProperty('--mc-chat-bg',wall);
+   if(el.matches('.conversation-panel,#conversationMount,#conversationMount>.chat-shell,#chatShell,.chat-shell.messenger-shell,.chat-window,#chat,#chatHistoryPanel')){
+    el.style.setProperty('background',wall,'important');
+    el.style.setProperty('background-image',wall,'important');
+   }
+  });
+ }
+ window.applyGlodiChatWall=apply;
+ function restore(){try{apply(localStorage.getItem('glodi-chat-wall'))}catch(e){}}
+ restore();
+ const observer=new MutationObserver(restore);
+ if(document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('pageshow',restore);
+ window.addEventListener('storage',e=>{if(e.key==='glodi-chat-wall')apply(e.newValue)});
+})();
+</script>
+
