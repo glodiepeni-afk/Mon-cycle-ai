@@ -113,9 +113,9 @@ css.textContent=`
 .assistant-msg.bot::before{content:var(--glodi-avatar,'✿')!important;background:linear-gradient(135deg,var(--glodi-avatar-a,#bd5c8b),var(--glodi-avatar-b,#e6a0bd'))!important}
 .typing-avatar{font-size:17px!important}
 #glodiAvatarCustomize{width:38px;height:38px;min-height:38px;flex:none;border:1px solid #efd9e4;border-radius:13px;background:#fff;color:#9b4777;font-size:19px;cursor:pointer}
-#glodiAvatarModal{position:fixed;inset:0;z-index:120;background:#24172b88;backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;padding:12px}
+#glodiAvatarModal{position:fixed;inset:0;z-index:120;background:#24172b99;backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:16px}
 #glodiAvatarModal.open{display:flex}
-#glodiAvatarModal .ga-panel{width:min(100%,460px);max-height:82vh;overflow:auto;background:#fff;border-radius:26px;padding:20px;box-shadow:0 25px 80px #21172b55;animation:gaUp .28s cubic-bezier(.2,.8,.2,1)}
+#glodiAvatarModal .ga-panel{width:min(100%,480px);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #f0dce6;border-radius:26px;padding:20px;box-shadow:0 25px 80px #21172b55;animation:gaUp .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes gaUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
 #glodiAvatarModal .ga-title{font-size:18px;font-weight:850;color:#342735}
 #glodiAvatarModal .ga-sub{font-size:12px;color:#806f7b;margin:5px 0 16px}
@@ -166,7 +166,7 @@ function open(){
  let modal=document.getElementById('glodiAvatarModal');
  if(!modal){
   modal=document.createElement('div');modal.id='glodiAvatarModal';
-  modal.innerHTML='<section class="ga-panel" role="dialog" aria-modal="true" aria-labelledby="gaTitle"><div class="ga-title" id="gaTitle">Personnaliser Glodi AI</div><div class="ga-sub">Choisis son visage et ses couleurs. Ton choix sera gardé sur cet appareil.</div><div class="ga-preview" id="gaPreview">✿</div><div class="ga-sub">Choisir un avatar</div><div class="ga-grid" id="gaFaces"></div><div class="ga-sub" style="margin-top:18px">Choisir une ambiance</div><div class="ga-colors" id="gaColors"></div><div class="ga-actions"><button type="button" class="secondary" data-close>Fermer</button><button type="button" data-save>Enregistrer</button></div></section>';
+  modal.innerHTML='<section class="ga-panel" role="dialog" aria-modal="true" aria-labelledby="gaTitle"><div class="ga-title" id="gaTitle">Personnaliser Glodi AI</div><div class="ga-sub">Choisis son visage et ses couleurs. Ton choix sera gardé sur cet appareil.</div><div class="ga-preview" id="gaPreview">✿</div><div class="ga-sub">Choisir un avatar</div><div class="ga-grid" id="gaFaces"></div><div class="ga-sub" style="margin-top:18px">Choisir une ambiance</div><div class="ga-colors" id="gaColors"></div><div class="ga-sub" style="margin-top:8px">Fond d’écran du chat</div><div class="ga-wallpapers" id="gaWallpapers"></div><label class="ga-upload">＋ Importer une photo <input id="gaWallpaperFile" type="file" accept="image/*"></label><div class="ga-actions"><button type="button" class="secondary" data-close>Fermer</button><button type="button" data-save>Enregistrer</button></div></section>';
   document.body.appendChild(modal);
   modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.classList.remove('open');if(e.target.closest('[data-save]')){apply();applyWallpaper();modal.classList.remove('open');try{toast('Personnalisation du chat enregistrée ✨')}catch(e){}}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
