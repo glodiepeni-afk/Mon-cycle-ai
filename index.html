@@ -600,6 +600,55 @@ input::placeholder,textarea::placeholder{color:#766573!important;opacity:1}
 #appHeader{transition:opacity .18s ease}#appHeader[style*="display: none"]{display:none!important}
 </style>
 
+
+<style id="mc-readable-contrast-v1">
+/* Accessibilité : contraste renforcé et typographie lisible sur petits écrans */
+:root{--mc-readable-ink:#292332;--mc-readable-muted:#554b5c;--mc-readable-line:#d9cfdd}
+html,body{color:var(--mc-readable-ink)!important;-webkit-font-smoothing:auto!important;text-rendering:optimizeLegibility}
+body{font-size:16px!important;line-height:1.55!important}
+main p,main li,main small,main span,main div,main label,main summary,
+.view p,.view li,.view small,.view label,.view .muted,.view .empty,
+.card p,.card span,.tile p,.tile span,.history-item,.day-detail,
+.greeting,.company-addr,.chat-intro,.chat-disclaimer{
+ text-shadow:none!important;-webkit-text-fill-color:currentColor;
+}
+.muted,.greeting,.pill,.metric span,.dow,.legend,.empty,.company-addr,
+label,.quick-label,.chat-disclaimer,.msg-time,.fb-label{
+ color:#554b5c!important;opacity:1!important;font-weight:500!important;
+}
+h1,h2,h3,h4,h5,h6,.card h2,.tile h3,.chat-head-title{
+ color:#292332!important;font-weight:800!important;
+}
+.card,.tile,.metric,.hero,.day-detail,.sym,.diary-entry,.home-profile-card{
+ color:#292332!important;
+}
+.card :where(p,span,li,small,strong,em),.tile :where(p,span,li,small,strong,em),
+.metric :where(p,span,small),.home-profile-card :where(p,span,small){
+ opacity:1!important;
+}
+input,select,textarea{color:#292332!important;background:#fff!important;font-size:16px!important;font-weight:500!important}
+input::placeholder,textarea::placeholder{color:#655a69!important;opacity:1!important}
+button,.btn{font-weight:750!important}
+.btn.secondary{color:#693653!important}
+.btn.ghost{color:#403548!important}
+.tab{color:#5c5263!important;font-weight:700!important}
+.tab.active{color:#81365f!important}
+.day,.dow{color:#383041!important;font-weight:700!important}
+.day.period{color:#682743!important}.day.fertile{color:#49356f!important}.day.ovulation{color:#38245f!important}.day.luteal{color:#674f20!important}
+.notice{color:#59451d!important;font-size:14px!important}
+.assistant-msg{font-size:15px!important;line-height:1.65!important;font-weight:500!important}
+.assistant-msg.bot{color:#292332!important;-webkit-text-fill-color:#292332!important;background:#f1eafa!important;border-color:#d9cce9!important}
+.assistant-msg.user{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.chat-head-title{color:#292332!important}
+.chat-status{color:#315f4e!important}
+@media(max-width:480px){
+ body{font-size:16px!important}
+ main{padding-left:13px!important;padding-right:13px!important}
+ .muted,.greeting,.notice,.history-item,.day-detail{font-size:14px!important;line-height:1.6!important}
+ .metric span,.pill,.dow,.legend,.tab{font-size:12px!important}
+ .assistant-msg{font-size:15px!important}
+}
+</style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
