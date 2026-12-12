@@ -6,7 +6,7 @@
   const TERMS_KEY = "mon-cycle-terms-accepted-v1";
   const TERMS_VERSION = "1.0";
   const EXCLUDED = new Set(["mon-cycle-account-api","mon-cycle-assistant-api","mon-cycle-support-anon"]);
-  let user = null, syncKey = null, syncing = false, syncTimer = null, ready = false;
+  let user = null, syncKey = null, legacySyncKey = null, syncing = false, syncTimer = null, ready = false;
 
   const style = document.createElement("style");
   style.textContent = `
@@ -79,10 +79,10 @@
     return data;
   }
 
-  async function deriveKey(password, userId) {
+  async function deriveKey(password, userId, iterations = 100000) {
     const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
     return crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: new TextEncoder().encode("mon-cycle-ai-sync:" + userId), iterations: 310000, hash: "SHA-256" },
+      { name: "PBKDF2", salt: new TextEncoder().encode("mon-cycle-ai-sync:" + userId), iterations, hash: "SHA-256" },
       material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
     );
   }
@@ -109,10 +109,10 @@
     const cipher = await crypto.subtle.encrypt({name:"AES-GCM",iv},syncKey,plain);
     return toB64(iv) + "." + toB64(cipher);
   }
-  async function decryptSnapshot(payload) {
+  async function decryptSnapshot(payload, key = syncKey) {
     const [ivText, cipherText] = String(payload).split(".");
     if (!ivText || !cipherText) throw new Error("Sauvegarde chiffrée invalide.");
-    const plain = await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(ivText)},syncKey,fromB64(cipherText));
+    const plain = await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(ivText)},key,fromB64(cipherText));
     return JSON.parse(new TextDecoder().decode(plain));
   }
   async function syncNow() {
@@ -121,10 +121,21 @@
     try {
       const remote = await api("/data");
       if (remote.payload) {
-        const saved = await decryptSnapshot(remote.payload);
+        let saved, migrated = false;
+        try {
+          saved = await decryptSnapshot(remote.payload, syncKey);
+        } catch (primaryError) {
+          if (!legacySyncKey) throw new Error("Cette sauvegarde a été créée avec une ancienne clé. Connecte-toi d'abord depuis ton téléphone habituel pour effectuer la mise à niveau sécurisée.");
+          saved = await decryptSnapshot(remote.payload, legacySyncKey);
+          migrated = true;
+        }
         Object.entries(saved).forEach(([k,v]) => {
           if (!k.startsWith("mc-auth-") && !EXCLUDED.has(k)) localStorage.setItem(k, String(v));
         });
+        if (migrated) {
+          const upgradedPayload = await encryptSnapshot(saved);
+          await api("/data", {method:"PUT",body:JSON.stringify({payload:upgradedPayload})});
+        }
       } else {
         const payload = await encryptSnapshot(localSnapshot());
         await api("/data", {method:"PUT",body:JSON.stringify({payload})});
@@ -211,7 +222,9 @@
     try {
       const result = await api(registering ? "/register" : "/login", {method:"POST",body:JSON.stringify(payload)});
       user = result.user;
-      syncKey = await deriveKey(password, user.id);
+      syncKey = await deriveKey(password, user.id, 100000);
+      try { legacySyncKey = await deriveKey(password, user.id, 310000); }
+      catch (legacyError) { legacySyncKey = null; }
       $("mcAuthPassword").value = "";
       hideGate();
       if (!user.termsAccepted) await acceptTermsIfNeeded();
