@@ -1,4 +1,1 @@
-{
-  "version": "8.5.0",
-  "notes": "Nouveaux rappels personnalisés : prochaines règles, début de la fenêtre fertile, ovulation estimée, rappel quotidien du journal et alerte de retard. Les dates restent des estimations."
-}
+{"version":"8.6.0","notes":"Intégration OneSignal et rappels Push programmés côté Cloudflare. Activation finale après configuration des identifiants OneSignal."}
