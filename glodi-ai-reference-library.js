@@ -6,7 +6,8 @@
  'use strict';
  const VERSION='1.0.0';
  const APP_ORIGIN='https://mon-cycle-v11.glodiepeni.workers.dev';
- const ENDPOINT=(location.protocol==='capacitor:'||location.protocol==='file:')?APP_ORIGIN+'/api/knowledge/medlineplus':'/api/knowledge/medlineplus';
+ const NATIVE=location.protocol==='capacitor:'||location.protocol==='file:';
+ const ENDPOINT=NATIVE?'./data/medlineplus.xml':'/api/knowledge/medlineplus';
  const MIN_BYTES=24*1024*1024;
  let records=[];
  let state='not-downloaded';
