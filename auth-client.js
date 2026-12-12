@@ -18,6 +18,7 @@
     .mc-auth-card h1{text-align:center;font-size:23px;margin:0 0 6px}.mc-auth-sub{text-align:center;color:#806f7b;font-size:13px;line-height:1.5;margin:0 0 20px}
     .mc-auth-card label{display:block;font-size:12px;font-weight:700;color:#65515f;margin:12px 0 5px}
     .mc-auth-card input{width:100%;box-sizing:border-box;border:1px solid #efd9e4;border-radius:13px;padding:13px;font:inherit;font-size:16px;color:#302432;background:#fff}
+    .mc-password-wrap{position:relative;display:flex;align-items:center}.mc-password-wrap input{padding-right:54px!important}.mc-password-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:40px;border:0;border-radius:10px;background:#fff0f6;color:#ad4779;font-size:18px;display:grid;place-items:center;cursor:pointer}.mc-password-eye:focus-visible{outline:2px solid #ad4779;outline-offset:2px}
     .mc-auth-primary{width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(110deg,#ad4779,#d879a2);color:#fff;font-weight:800;font-size:15px;margin-top:18px;min-height:48px}
     .mc-auth-switch{width:100%;border:0;background:transparent;color:#ad4779;font-weight:700;padding:14px 8px}
     .mc-auth-error{background:#fff1f1;color:#9b3444;border-radius:12px;padding:10px;font-size:13px;margin-top:12px;display:none}
@@ -26,6 +27,61 @@
     @media(max-width:380px){.mc-auth-card{padding:20px}.mc-auth-card h1{font-size:21px}}
   `;
   document.head.appendChild(style);
+
+  // Conserver la clé de chiffrement non exportable entre les ouvertures de l'application.
+  const KEY_DB = "mon-cycle-ai-secure-session";
+  function keyStore(mode, value) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(KEY_DB, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("session");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result, tx = db.transaction("session", mode);
+        const store = tx.objectStore("session");
+        const req = mode === "readonly" ? store.get("syncKey") : store.put(value, "syncKey");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+        tx.oncomplete = () => db.close();
+      };
+    });
+  }
+  async function clearStoredKey() {
+    try { await keyStore("readwrite", null); } catch(e) {}
+    try {
+      const request = indexedDB.open(KEY_DB, 1);
+      request.onsuccess = () => {
+        const db=request.result,tx=db.transaction("session","readwrite");
+        tx.objectStore("session").delete("syncKey");tx.oncomplete=()=>db.close();
+      };
+    } catch(e) {}
+  }
+
+  // Bouton œil sur les champs de mot de passe et de code PIN.
+  function addPasswordEyes(root=document) {
+    root.querySelectorAll('input[type="password"]').forEach(input => {
+      if (input.dataset.eyeReady === "1" || !input.parentNode) return;
+      input.dataset.eyeReady = "1";
+      const wrap = document.createElement("span");
+      wrap.className = "mc-password-wrap";
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      const eye = document.createElement("button");
+      eye.type = "button"; eye.className = "mc-password-eye";
+      eye.textContent = "◉"; eye.setAttribute("aria-label", "Afficher le code saisi");
+      eye.setAttribute("aria-pressed", "false");
+      eye.addEventListener("click", () => {
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        eye.textContent = visible ? "◎" : "◉";
+        eye.setAttribute("aria-label", visible ? "Masquer le code saisi" : "Afficher le code saisi");
+        eye.setAttribute("aria-pressed", String(visible));
+        input.focus();
+      });
+      wrap.appendChild(eye);
+    });
+  }
+  addPasswordEyes();
+  new MutationObserver(() => addPasswordEyes()).observe(document.documentElement, {childList:true,subtree:true});
 
   const gate = document.createElement("div");
   gate.id = "mcAuthGate";
@@ -203,6 +259,7 @@
       if (!confirm("Veux-tu vraiment te déconnecter ?")) return;
       try { await api("/logout", {method:"POST",body:"{}"}); } catch(e) {}
       user = null; syncKey = null; ready = false;
+      await clearStoredKey();
       b.remove(); showGate();
     });
     document.body.appendChild(b);
@@ -223,6 +280,7 @@
       const result = await api(registering ? "/register" : "/login", {method:"POST",body:JSON.stringify(payload)});
       user = result.user;
       syncKey = await deriveKey(password, user.id, 100000);
+      try { await keyStore("readwrite", syncKey); } catch(e) { console.warn("Clé de session non persistée :", e); }
       try { legacySyncKey = await deriveKey(password, user.id, 310000); }
       catch (legacyError) { legacySyncKey = null; }
       $("mcAuthPassword").value = "";
@@ -248,7 +306,32 @@
     }
   });
 
-  // La page exige une authentification à chaque nouvelle session navigateur.
-  // Le cookie serveur reste protégé, mais le mot de passe est redemandé pour déverrouiller le chiffrement.
-  showGate();
+  // Restaurer automatiquement la session serveur et la clé locale au retour dans l'application.
+  async function restoreSession() {
+    try {
+      const response = await fetch(API + "/me", {credentials:"same-origin",cache:"no-store"});
+      if (!response.ok) { showGate(); return; }
+      const result = await response.json();
+      if (!result.user) { showGate(); return; }
+      const storedKey = await keyStore("readonly");
+      if (!storedKey) {
+        showGate("Pour protéger tes données chiffrées, reconnecte-toi une fois sur cet appareil.");
+        return;
+      }
+      user = result.user;
+      syncKey = storedKey;
+      hideGate();
+      if (!user.termsAccepted) await acceptTermsIfNeeded();
+      if (user.termsAccepted) {
+        await syncNow();
+        ready = true;
+        installStorageSync();
+      }
+      addLogout();
+    } catch (error) {
+      console.warn("Restauration de session impossible :", error);
+      showGate("Connexion au compte impossible. Vérifie Internet puis réessaie.");
+    }
+  }
+  restoreSession();
 })();
