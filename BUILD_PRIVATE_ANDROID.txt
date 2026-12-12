@@ -1,1 +1,1 @@
-Compilation privée de Mon Cycle. Cette branche conserve les fichiers applicatifs existants et utilise l'identifiant Android com.glodiepeni.moncycle.nouvelle. Ne pas publier sur les boutiques.
+Compilation privée Mon Cycle — correctif de lisibilité et de contraste v1. Commit interface: ab70da5dabed23ba94e2723db6cb758a6a44ba1c
