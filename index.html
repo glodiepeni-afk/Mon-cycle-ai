@@ -1066,10 +1066,10 @@ function sendQuestion(){
    const shown=res.src==='ia'||res.src==='prefs'?res.text:adaptLocal(res.text);
    addChat(shown||'Je n’ai pas réussi à formuler une réponse. Peux-tu reformuler ta question ?', 'bot');
    const plain=res.src!=='prefs'&&res.src!=='calcul';
-   const greetingOnly=/^(bonjour|bonsoir|salut|coucou|hello|hey|yo|cc|slt)[.!?\\s]*$/i.test(norm(q));
-   const explicitSupportIntent=/\\b(support|assistance|aide technique|agent technique|technicien|conseiller|parler a quelqu un|contacter quelqu un|service client)\\b/i.test(norm(q));
+   const normalizedQuestion=norm(q);\n   const explicitSupportIntent=/\\b(support|assistance|aide technique|agent technique|technicien|conseiller|parler a quelqu un|contacter quelqu un|service client)\\b/i.test(normalizedQuestion);\n   const greetingOnly=/^(bonjour|bonsoir|salut|coucou|hello|hey|yo|cc|slt)\\b/.test(normalizedQuestion)&&!TECH_RE.test(normalizedQuestion)&&!explicitSupportIntent;
+   
    const technicalProblem=TECH_RE.test(norm(q))&&!greetingOnly;
-   if(plain&&!greetingOnly&&(explicitSupportIntent||technicalProblem||res.support&&q.trim().split(/\\s+/).length>5))addChat(offerSupport(q,res.src==='ia'),'bot');
+   if(plain&&!greetingOnly&&(explicitSupportIntent||technicalProblem))addChat(offerSupport(q,res.src==='ia'),'bot');
    addFeedback(q,shown);
   }catch(err){
    if(ep===chatEpoch)addChat('Un problème technique a interrompu ma réponse. Réessaie dans un instant ou reformule ta question. 💗','bot');
