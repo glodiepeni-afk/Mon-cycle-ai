@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, copyFileSync, existsSync } from 'node:fs';
+import { mkdirSync, rmSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const root = process.cwd();
@@ -22,5 +22,13 @@ for (const file of tracked) {
   const destination = resolve(output, file);
   mkdirSync(dirname(destination), { recursive: true });
   copyFileSync(source, destination);
+}
+execFileSync('npx', ['esbuild', 'scripts/native-bridge.js', '--bundle', '--format=iife', '--global-name=MCNativeBundle', '--outfile=dist/native-bridge.js'], { stdio: 'inherit' });
+const stagedIndex = resolve(output, 'index.html');
+if (existsSync(stagedIndex)) {
+  const html = readFileSync(stagedIndex, 'utf8');
+  if (!html.includes('native-bridge.js')) {
+    writeFileSync(stagedIndex, html.replace('</head>', '  <script src="./native-bridge.js"></script>\n</head>'));
+  }
 }
 console.log(`Web assets staged in dist/ (${tracked.length} tracked paths checked).`);
