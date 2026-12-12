@@ -84,7 +84,10 @@ document.querySelectorAll('.chat-status').forEach(el=>{el.innerHTML='<i class="s
 (function(){
 'use strict';
 const KEY='glodi-ai-avatar-preferences-v1';
-const faces=['✿','🤖','🌸','🦊','🐼','🐱','🦋','🌙','⭐','🐨','🐰','💎'];
+const faces=Array.from({length:24},(_,i)=>'portrait-'+String(i+1).padStart(2,'0'));
+const sprite='./avatars/glodi-avatars.webp';
+function facePosition(i){return {x:(i%6)*20,y:Math.floor(i/6)*(100/3)}}
+function paintFace(el,i){const p=facePosition(i);el.textContent='';el.style.backgroundImage='url("'+sprite+'")';el.style.backgroundSize='600% 400%';el.style.backgroundPosition=p.x+'% '+p.y+'%';el.style.backgroundRepeat='no-repeat';el.style.backgroundColor='#24172b';el.style.color='transparent';}
 const themes=[
  {name:'Rose',a:'#bd5c8b',b:'#e6a0bd'},
  {name:'Violet',a:'#6653a6',b:'#a99ae8'},
@@ -102,9 +105,9 @@ const wallpapers=[
  {name:'Menthe',value:'linear-gradient(145deg,#effaf3,#dcefe4)'},
  {name:'Nuit',value:'linear-gradient(145deg,#242638,#343b55)'}
 ];
-let pref={face:'✿',theme:0};
+let pref={face:'portrait-01',theme:0};
 let wallpaper={index:0,image:''};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&faces.includes(saved.face)&&themes[saved.theme])pref=saved}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&themes[saved.theme])pref={face:faces.includes(saved.face)?saved.face:'portrait-01',theme:saved.theme}}catch(e){}
 try{const saved=JSON.parse(localStorage.getItem(WALL_KEY)||'null');if(saved&&Number.isInteger(saved.index)&&wallpapers[saved.index])wallpaper=saved}catch(e){}
 const css=document.createElement('style');
 css.textContent=`
@@ -119,9 +122,9 @@ css.textContent=`
 @keyframes gaUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
 #glodiAvatarModal .ga-title{font-size:18px;font-weight:850;color:#342735}
 #glodiAvatarModal .ga-sub{font-size:12px;color:#806f7b;margin:5px 0 16px}
-#glodiAvatarModal .ga-preview{width:74px;height:74px;margin:0 auto 16px;border-radius:25px;display:grid;place-items:center;color:#fff;font-size:38px;box-shadow:0 10px 24px #7c3b5b25}
+#glodiAvatarModal .ga-preview{width:96px;height:96px;margin:0 auto 16px;border-radius:25px;display:grid;place-items:center;color:transparent;font-size:0;box-shadow:0 10px 24px #7c3b5b25;background-size:600% 400%;background-repeat:no-repeat;border:3px solid #fff}
 #glodiAvatarModal .ga-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-#glodiAvatarModal .ga-face{height:48px;min-height:48px;border:1px solid #f0dce6;border-radius:14px;background:#fff;font-size:24px}
+#glodiAvatarModal .ga-face{height:auto;min-height:0;aspect-ratio:1;border:2px solid #fff;border-radius:14px;background-color:#24172b;background-size:600% 400%;background-repeat:no-repeat;box-shadow:0 0 0 1px #e7dbe4}
 #glodiAvatarModal .ga-face.selected{border:2px solid #a94e83;background:#fff0f6}
 #glodiAvatarModal .ga-colors{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
 #glodiAvatarModal .ga-color{width:38px;height:38px;min-height:38px;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #e7dbe4}
@@ -150,8 +153,8 @@ function apply(){
  document.documentElement.style.setProperty('--glodi-avatar',"'"+pref.face+"'");
  document.documentElement.style.setProperty('--glodi-avatar-a',t.a);
  document.documentElement.style.setProperty('--glodi-avatar-b',t.b);
- document.querySelectorAll('.bot-avatar,.typing-avatar').forEach(el=>{el.textContent=pref.face;el.setAttribute('aria-label','Avatar de Glodi AI')});
- document.querySelectorAll('#glodiAvatarCustomize').forEach(el=>el.textContent=pref.face);
+ const faceIndex=Math.max(0,faces.indexOf(pref.face));document.querySelectorAll('.bot-avatar,.typing-avatar').forEach(el=>{paintFace(el,faceIndex);el.setAttribute('aria-label','Avatar de Glodi AI')});
+ document.querySelectorAll('#glodiAvatarCustomize').forEach(el=>el.textContent='✦');
  try{localStorage.setItem(KEY,JSON.stringify(pref))}catch(e){}
 }
 function applyWallpaper(){
@@ -172,8 +175,8 @@ function open(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
  }
  const preview=modal.querySelector('#gaPreview');
- const draw=()=>{preview.textContent=pref.face;const t=themes[pref.theme];preview.style.background='linear-gradient(135deg,'+t.a+','+t.b+')';modal.querySelectorAll('.ga-face').forEach(b=>b.classList.toggle('selected',b.dataset.face===pref.face));modal.querySelectorAll('.ga-color').forEach(b=>b.classList.toggle('selected',Number(b.dataset.theme)===pref.theme));modal.querySelectorAll('.ga-wallpaper').forEach(b=>b.classList.toggle('selected',!wallpaper.image&&Number(b.dataset.wallpaper)===wallpaper.index))};
- const fg=modal.querySelector('#gaFaces');fg.innerHTML=faces.map(x=>'<button type="button" class="ga-face" data-face="'+x+'" aria-label="Avatar '+x+'">'+x+'</button>').join('');
+ const draw=()=>{const fi=Math.max(0,faces.indexOf(pref.face));paintFace(preview,fi);const t=themes[pref.theme];preview.style.backgroundColor=t.a;modal.querySelectorAll('.ga-face').forEach(b=>b.classList.toggle('selected',b.dataset.face===pref.face));modal.querySelectorAll('.ga-color').forEach(b=>b.classList.toggle('selected',Number(b.dataset.theme)===pref.theme));modal.querySelectorAll('.ga-wallpaper').forEach(b=>b.classList.toggle('selected',!wallpaper.image&&Number(b.dataset.wallpaper)===wallpaper.index))};
+ const fg=modal.querySelector('#gaFaces');fg.innerHTML=faces.map((x,i)=>'<button type="button" class="ga-face" data-face="'+x+'" aria-label="Portrait '+(i+1)+'" title="Portrait '+(i+1)+'" style="background-image:url(\''+sprite+'\');background-position:'+facePosition(i).x+'% '+facePosition(i).y+'%"></button>').join('');
  fg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pref.face=b.dataset.face;draw()}));
  const cg=modal.querySelector('#gaColors');cg.innerHTML=themes.map((x,i)=>'<button type="button" class="ga-color" data-theme="'+i+'" aria-label="Couleur '+x.name+'" title="'+x.name+'" style="background:linear-gradient(135deg,'+x.a+','+x.b+')"></button>').join('');
  cg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pref.theme=Number(b.dataset.theme);draw()}));
