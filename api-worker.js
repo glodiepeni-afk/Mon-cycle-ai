@@ -106,7 +106,8 @@ async function api(request, env) {
     const email = String(data.email || "").trim().toLowerCase();
     const password = String(data.password || "");
     const user = await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
-    if (!user || !(await passwordHash(password, user.password_salt)).toString().localeCompare(user.password_hash) === 0) {
+    const candidateHash = user ? await passwordHash(password, user.password_salt) : "";
+    if (!user || candidateHash !== user.password_hash) {
       return json({ error: "Adresse e-mail ou mot de passe incorrect." }, 401);
     }
     const setCookie = await startSession(user.id, env);
