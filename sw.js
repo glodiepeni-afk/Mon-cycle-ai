@@ -1,7 +1,6 @@
-importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v18';;
+const CACHE='mon-cycle-shell-v19';;
 const CORE=[
  './',
  './index.html',
