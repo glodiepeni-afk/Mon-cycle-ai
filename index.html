@@ -3148,6 +3148,14 @@ window.runGlodiSelfTest=async function(){
 #glodiSettingsDialog button{max-width:100%}
 #glodiSettingsOpen{flex:none;border:1px solid #eadce8;border-radius:13px;background:#fff;color:#85466b;padding:9px 12px;font-weight:700}
 body.glodi-settings-open{overflow:hidden!important}
+
+#glodiSettingsBackdrop{z-index:10050!important}
+#glodiSettingsBackdrop.open{display:flex!important}
+#glodiSettingsDialog{width:min(100%,560px)!important;max-height:88dvh!important;overflow:auto!important}
+#glodiSettingsContent .glodi-settings-panel{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#glodiSettingsContent .glodi-settings-panel button,#glodiSettingsContent .glodi-settings-panel input{max-width:100%}
+@media(max-width:520px){#glodiSettingsBackdrop{padding:10px!important}#glodiSettingsDialog{max-height:90dvh!important;border-radius:20px!important;padding:14px!important}}
+
 </style>
 <div id="glodiSettingsBackdrop" aria-hidden="true">
  <div id="glodiSettingsDialog" role="dialog" aria-modal="true" aria-labelledby="glodiSettingsTitle">
@@ -3163,44 +3171,43 @@ body.glodi-settings-open{overflow:hidden!important}
  const chatTools=document.querySelector('#chatShell .chat-tools');
  if(!backdrop||!dialog||!content||!chatTools)return;
  const closeBtn=dialog.querySelector('.glodi-settings-close');
- function open(){backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('glodi-settings-open')}
+ function open(){if(!content.children.length)moveSettingsPanel();backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('glodi-settings-open')}
  function close(){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-settings-open')}
  closeBtn.addEventListener('click',close);
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- let panelMoved=false;
- function findPanel(){
-  if(panelMoved)return true;
-  const candidates=[...document.querySelectorAll('h1,h2,h3,h4,strong,div,p')]
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open'))close()});
+ let moved=false;
+ function moveSettingsPanel(){
+  if(moved||content.children.length)return moved;
+  const nodes=[...document.querySelectorAll('h1,h2,h3,h4,strong,div,p,span,label')]
    .filter(el=>!backdrop.contains(el)&&el.children.length===0&&/personnaliser glodi ai/i.test((el.textContent||'').trim()));
-  if(!candidates.length)return false;
-  const heading=candidates[0];
-  let node=heading, panel=null;
-  for(let depth=0;depth<7&&node&&node!==document.body;depth++,node=node.parentElement){
-   if(node.closest('#chatShell'))break;
-   const hasControls=node.querySelector('button,input,select,textarea');
-   const hasCustomizeTitle=/personnaliser glodi ai/i.test(node.textContent||'');
-   if(hasControls&&hasCustomizeTitle){panel=node;break}
+  for(const heading of nodes){
+   let node=heading;
+   for(let depth=0;depth<10&&node&&node!==document.body;depth++,node=node.parentElement){
+    if(node.closest('#glodiSettingsBackdrop'))break;
+    const controls=node.querySelectorAll('button,input,select,textarea');
+    const title=/personnaliser glodi ai/i.test(node.textContent||'');
+    if(title&&controls.length>=2){
+     node.classList.add('glodi-settings-panel');
+     content.appendChild(node);
+     moved=true;
+     return true;
+    }
+   }
   }
-  if(!panel)return false;
-  panel.classList.add('glodi-settings-panel');
-  content.appendChild(panel);
-  panelMoved=true;
-  return true;
+  return false;
  }
  let btn=document.getElementById('glodiSettingsOpen');
  if(!btn){
   btn=document.createElement('button');btn.type='button';btn.id='glodiSettingsOpen';
-  btn.textContent='⚙️ Personnaliser';btn.setAttribute('aria-label','Ouvrir les réglages de Glodi AI');
+  btn.textContent='⚙️ Réglages';btn.setAttribute('aria-label','Ouvrir les réglages de Glodi AI');
   chatTools.appendChild(btn);
  }
  btn.addEventListener('click',open);
  window.openGlodiSettings=open;
- if(!findPanel()){
-  const observer=new MutationObserver(()=>{if(findPanel())observer.disconnect()});
-  observer.observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',()=>{if(findPanel())observer.disconnect()},{once:true});
- }
+ moveSettingsPanel();
+ const observer=new MutationObserver(()=>{if(moveSettingsPanel())observer.disconnect()});
+ observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
