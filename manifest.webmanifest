@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Mon Cycle AI",
+  "short_name": "Mon Cycle",
+  "description": "Suivi personnel du cycle et assistant Glodi AI.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f7f3ff",
+  "theme_color": "#ad4779",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
