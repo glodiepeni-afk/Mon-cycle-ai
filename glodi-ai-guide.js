@@ -93,8 +93,19 @@ const themes=[
  {name:'Soleil',a:'#c47a32',b:'#f0bd70'},
  {name:'Nuit',a:'#39445f',b:'#8999bd'}
 ];
+const WALL_KEY='glodi-ai-chat-wallpaper-v1';
+const wallpapers=[
+ {name:'Clair',value:'linear-gradient(145deg,#fcfbfe,#f7f1f8)'},
+ {name:'Rose',value:'linear-gradient(145deg,#fff0f6,#f8dce9)'},
+ {name:'Lavande',value:'linear-gradient(145deg,#f4f0ff,#e5def8)'},
+ {name:'Océan',value:'linear-gradient(145deg,#eaf8fa,#d9edf2)'},
+ {name:'Menthe',value:'linear-gradient(145deg,#effaf3,#dcefe4)'},
+ {name:'Nuit',value:'linear-gradient(145deg,#242638,#343b55)'}
+];
 let pref={face:'✿',theme:0};
+let wallpaper={index:0,image:''};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&faces.includes(saved.face)&&themes[saved.theme])pref=saved}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(WALL_KEY)||'null');if(saved&&Number.isInteger(saved.index)&&wallpapers[saved.index])wallpaper=saved}catch(e){}
 const css=document.createElement('style');
 css.textContent=`
 .bot-avatar,.typing-avatar{background:linear-gradient(135deg,var(--glodi-avatar-a,#bd5c8b),var(--glodi-avatar-b,#e6a0bd'))!important}
@@ -118,6 +129,12 @@ css.textContent=`
 #glodiAvatarModal .ga-actions{display:flex;gap:9px}
 #glodiAvatarModal .ga-actions button{flex:1;min-height:46px;border:0;border-radius:14px;background:#a94e83;color:#fff;font-weight:800}
 #glodiAvatarModal .ga-actions button.secondary{background:#f7eef4;color:#93446f}
+#glodiAvatarModal .ga-wallpapers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 14px}
+#glodiAvatarModal .ga-wallpaper{height:62px;min-height:62px;border:2px solid #fff;border-radius:13px;box-shadow:0 0 0 1px #e7dbe4;position:relative;overflow:hidden}
+#glodiAvatarModal .ga-wallpaper.selected{box-shadow:0 0 0 3px #a94e83}
+#glodiAvatarModal .ga-wallpaper span{position:absolute;left:5px;bottom:4px;padding:2px 5px;border-radius:6px;background:#ffffffd9;color:#342735;font-size:10px;font-weight:750}
+#glodiAvatarModal .ga-upload{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:1px dashed #c9a8ba;border-radius:13px;background:#fff8fb;color:#93446f;font-size:12px;font-weight:750;margin:8px 0 16px}
+#glodiAvatarModal .ga-upload input{max-width:190px;font-size:11px}
 .assistant-msg.bot{animation:gaMessageIn .34s cubic-bezier(.18,.78,.25,1) both}
 .assistant-msg.user{animation:gaUserIn .25s ease-out both}
 @keyframes gaMessageIn{from{opacity:0;transform:translate3d(-12px,12px,0) scale(.975);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
@@ -137,30 +154,43 @@ function apply(){
  document.querySelectorAll('#glodiAvatarCustomize').forEach(el=>el.textContent=pref.face);
  try{localStorage.setItem(KEY,JSON.stringify(pref))}catch(e){}
 }
+function applyWallpaper(){
+ const target=document.querySelector('#chatShell .chat-window')||document.getElementById('chat');
+ if(target){
+  if(wallpaper.image){target.style.backgroundImage='linear-gradient(#ffffff18,#ffffff18),url("'+wallpaper.image+'")';target.style.backgroundSize='cover';target.style.backgroundPosition='center';target.style.backgroundRepeat='no-repeat'}
+  else{target.style.backgroundImage=wallpapers[wallpaper.index].value;target.style.backgroundSize='cover';target.style.backgroundPosition='center';target.style.backgroundRepeat='no-repeat'}
+ }
+ try{localStorage.setItem(WALL_KEY,JSON.stringify(wallpaper))}catch(e){}
+}
 function open(){
  let modal=document.getElementById('glodiAvatarModal');
  if(!modal){
   modal=document.createElement('div');modal.id='glodiAvatarModal';
   modal.innerHTML='<section class="ga-panel" role="dialog" aria-modal="true" aria-labelledby="gaTitle"><div class="ga-title" id="gaTitle">Personnaliser Glodi AI</div><div class="ga-sub">Choisis son visage et ses couleurs. Ton choix sera gardé sur cet appareil.</div><div class="ga-preview" id="gaPreview">✿</div><div class="ga-sub">Choisir un avatar</div><div class="ga-grid" id="gaFaces"></div><div class="ga-sub" style="margin-top:18px">Choisir une ambiance</div><div class="ga-colors" id="gaColors"></div><div class="ga-actions"><button type="button" class="secondary" data-close>Fermer</button><button type="button" data-save>Enregistrer</button></div></section>';
   document.body.appendChild(modal);
-  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.classList.remove('open');if(e.target.closest('[data-save]')){apply();modal.classList.remove('open');try{toast('Avatar de Glodi AI personnalisé ✨')}catch(e){}}});
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.classList.remove('open');if(e.target.closest('[data-save]')){apply();applyWallpaper();modal.classList.remove('open');try{toast('Personnalisation du chat enregistrée ✨')}catch(e){}}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
  }
  const preview=modal.querySelector('#gaPreview');
- const draw=()=>{preview.textContent=pref.face;const t=themes[pref.theme];preview.style.background='linear-gradient(135deg,'+t.a+','+t.b+')';modal.querySelectorAll('.ga-face').forEach(b=>b.classList.toggle('selected',b.dataset.face===pref.face));modal.querySelectorAll('.ga-color').forEach(b=>b.classList.toggle('selected',Number(b.dataset.theme)===pref.theme))};
+ const draw=()=>{preview.textContent=pref.face;const t=themes[pref.theme];preview.style.background='linear-gradient(135deg,'+t.a+','+t.b+')';modal.querySelectorAll('.ga-face').forEach(b=>b.classList.toggle('selected',b.dataset.face===pref.face));modal.querySelectorAll('.ga-color').forEach(b=>b.classList.toggle('selected',Number(b.dataset.theme)===pref.theme));modal.querySelectorAll('.ga-wallpaper').forEach(b=>b.classList.toggle('selected',!wallpaper.image&&Number(b.dataset.wallpaper)===wallpaper.index))};
  const fg=modal.querySelector('#gaFaces');fg.innerHTML=faces.map(x=>'<button type="button" class="ga-face" data-face="'+x+'" aria-label="Avatar '+x+'">'+x+'</button>').join('');
  fg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pref.face=b.dataset.face;draw()}));
  const cg=modal.querySelector('#gaColors');cg.innerHTML=themes.map((x,i)=>'<button type="button" class="ga-color" data-theme="'+i+'" aria-label="Couleur '+x.name+'" title="'+x.name+'" style="background:linear-gradient(135deg,'+x.a+','+x.b+')"></button>').join('');
  cg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pref.theme=Number(b.dataset.theme);draw()}));
+ const wg=modal.querySelector('#gaWallpapers');
+ wg.innerHTML=wallpapers.map((x,i)=>'<button type="button" class="ga-wallpaper" data-wallpaper="'+i+'" style="background:'+x.value+'"><span>'+x.name+'</span></button>').join('');
+ wg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{wallpaper={index:Number(b.dataset.wallpaper),image:''};draw()}));
+ const upload=modal.querySelector('#gaWallpaperFile');
+ upload.onchange=()=>{const file=upload.files&&upload.files[0];if(!file)return;if(!file.type.startsWith('image/')){try{toast('Choisis un fichier image.')}catch(e){}return}if(file.size>8*1024*1024){try{toast('Image trop volumineuse : 8 Mo maximum.')}catch(e){}upload.value='';return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');const scale=Math.min(1,1200/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);wallpaper={index:0,image:canvas.toDataURL('image/jpeg',.78)};draw()};img.src=reader.result};reader.readAsDataURL(file)};
  draw();modal.classList.add('open');
 }
 function install(){
  const head=document.querySelector('#chatShell .chat-head');
  if(head&&!document.getElementById('glodiAvatarCustomize')){
-  const b=document.createElement('button');b.id='glodiAvatarCustomize';b.type='button';b.title='Personnaliser l’avatar de Glodi AI';b.setAttribute('aria-label','Personnaliser l’avatar de Glodi AI');b.addEventListener('click',open);
+  const b=document.createElement('button');b.id='glodiAvatarCustomize';b.type='button';b.title='Personnaliser le chat';b.setAttribute('aria-label','Personnaliser le fond et l’avatar du chat');b.addEventListener('click',open);
   const tools=head.querySelector('.chat-tools');if(tools)head.insertBefore(b,tools);else head.appendChild(b);
  }
- apply();
+ apply();applyWallpaper();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
