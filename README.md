@@ -10,6 +10,7 @@ Application web de suivi du cycle menstruel avec un assistant conversationnel lo
 - `glodi-ai-guide.js` : guide intégré et références du projet.
 - `glodi-ai-reasoning.js` : explications causales, comparaisons, liens entre notions et démarches par étapes.
 - `glodi-ai-readiness.js` : état des modules et auto-tests non destructifs.
+- `glodi-ai-reference-library.js` : recherche dans la bibliothèque MedlinePlus (fichier source quotidien de plus de 24 Mo), ajout de références au contexte de Glodi AI et cache hors ligne.
 - `sw.js` : cache progressif de l'application et de ses fichiers pour permettre la réouverture hors ligne.
 - `worker.js` : worker du modèle neuronal avancé ; son téléchargement initial nécessite Internet.
 
@@ -19,7 +20,7 @@ Application web de suivi du cycle menstruel avec un assistant conversationnel lo
 2. Attendre que le service worker installe le cache.
 3. Revenir ensuite dans l'application, même sans connexion.
 
-Les réponses issues des bases locales, du moteur français, de la mémoire locale et du raisonnement embarqué peuvent fonctionner sans réseau. Le modèle neuronal avancé et les réponses du serveur nécessitent une connexion et ne sont pas garantis hors ligne.
+Les réponses issues des bases locales, du moteur français, de la mémoire locale et du raisonnement embarqué peuvent fonctionner sans réseau. La bibliothèque de référence MedlinePlus est téléchargée à la première question de santé nécessitant cette source ; elle dépasse 24 Mo, est conservée dans le cache de l’application et reste ensuite consultable hors ligne sur cet appareil. Le premier téléchargement nécessite une connexion Internet. Le modèle neuronal avancé et les réponses du serveur nécessitent une connexion et ne sont pas garantis hors ligne.
 
 ## Diagnostic
 
@@ -50,3 +51,8 @@ Les contenus de santé sont éducatifs et ne remplacent pas une consultation, un
 ## Projet
 
 Dépôt : https://github.com/glodiepeni-afk/Mon-cycle-ai
+
+
+## Bibliothèque de référence MedlinePlus
+
+Glodi AI peut compléter ses connaissances locales avec le fichier XML quotidien MedlinePlus de la U.S. National Library of Medicine (résumés et liens de santé en anglais et en espagnol). Le Worker relaie et met en cache le fichier à l’adresse `/api/knowledge/medlineplus` ; le Service Worker le conserve ensuite sur l’appareil. Les réponses destinées à l’utilisateur restent en français et doivent reformuler les références sans les présenter comme un diagnostic. Attribution requise : « Source: MedlinePlus, National Library of Medicine ». MedlinePlus ne sponsorise ni n’approuve Mon Cycle. Le contenu est informatif et ne remplace pas un professionnel de santé.
