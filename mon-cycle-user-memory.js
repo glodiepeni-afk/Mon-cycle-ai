@@ -14,7 +14,7 @@
   let type=null,value='';
   let x=raw.match(/^(?:je prefere|je prefererais|j aime mieux|je voudrais plutot)\s+(.{3,220})[.!?]*$/i);
   if(x){type='preferences';value='Préférence : '+x[1].trim()}
-  if(!type){x=raw.match(/^j aime\\s+(.{3,220})[.!?]*$/i);if(x){type='preferences';value='Aime : '+x[1].trim()}}
+  if(!type){x=raw.match(/^j aime\s+(.{3,220})[.!?]*$/i);if(x){type='preferences';value='Aime : '+x[1].trim()}}
   if(!type){x=raw.match(/^(?:je n aime pas|je deteste|je ne supporte pas|je prefere ne pas)\s+(.{3,220})[.!?]*$/i);if(x){type='preferences';value='À éviter : '+x[1].trim()}}
   if(!type){x=raw.match(/^(?:d habitude|habituellement|chaque matin|chaque soir|tous les matins|tous les soirs|tous les jours|chaque semaine|je me leve|je me couche|je fais .* chaque|je fais .* tous les)\s*(.{0,240})$/i);if(x){type='habits';value=raw}}
   if(!type){x=raw.match(/^(?:apprends que|retiens que|memorise que|souviens toi que|sache que|pour information|pour info)\s+(.{4,450})[.!?]*$/i);if(x){type='knowledge';value=x[1].trim()}}
