@@ -1179,7 +1179,7 @@ async function enableNotifications(){
  if(!('Notification' in window)){toast('Ce navigateur ne prend pas en charge les notifications.');return}
  try{
   let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
-  if(p==='granted'){toast('Notifications autorisées 🌸 Les rappels du cycle sont activés.');await sendCycleNotification('Mon Cycle 🌸','Les rappels des règles, de la période fertile et de l’ovulation sont activés sur cet appareil.','mc-notifications-enabled');checkCycleReminder();checkDailyLogReminder();checkLateAlert();}
+  if(p==='granted'){toast('Notifications autorisées 🌸 Activation du service Push…');if(window.enableOneSignalPush)await window.enableOneSignalPush();await sendCycleNotification('Mon Cycle 🌸','Les notifications sont activées sur cet appareil.','mc-notifications-enabled');checkCycleReminder();checkDailyLogReminder();checkLateAlert();if(window.scheduleCyclePushReminders){const phase=phaseInfo();if(phase){const reminders=[],at=(date)=>new Date(date+'T09:00:00').toISOString();const add=(kind,date,title,message)=>{if(date)reminders.push({kind,sendAt:at(date),title,message})};const shift=(date,n)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};[3,2,1,0].forEach(n=>add('period',shift(phase.next,-n),'Tes règles approchent','Tes prochaines règles sont estimées dans '+n+' jour(s). Cette date reste indicative.'));add('fertile',phase.fertileStart,'Période fertile estimée','Ta fenêtre fertile estimée commence aujourd’hui. Ces prévisions ne sont pas une contraception.');add('ovulation',phase.ov,'Ovulation estimée','Ton ovulation est estimée autour de cette date et peut varier.');add('late',shift(phase.next,7),'Retard de règles','Tes règles semblent avoir du retard selon ton cycle habituel. Les dates restent des estimations.');await window.scheduleCyclePushReminders(reminders);}}}
   else if(p==='denied')toast('Autorisation bloquée. Ouvre les paramètres du site dans Chrome puis autorise les notifications.');
   else toast('Autorisation non accordée. Réessaie depuis les paramètres du navigateur.');
  }catch(e){toast('Impossible d’ouvrir la demande d’autorisation. Vérifie les paramètres du navigateur.')}
@@ -1277,7 +1277,7 @@ function closeConversation(){const overlay=$('conversationOverlay');if(!overlay)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('conversationOverlay')?.classList.contains('open'))closeConversation();});
 
 /* ===== Appareil & mises à jour ===== */
-const APP_VERSION='8.5.0',DEVICE_KEY='mon-cycle-device-v1';
+const APP_VERSION='8.6.0',DEVICE_KEY='mon-cycle-device-v1';
 function getDevice(){let d;try{d=JSON.parse(localStorage.getItem(DEVICE_KEY)||'null')}catch(e){d=null}if(!d||!d.id){d={id:'MC-'+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-4).toUpperCase(),created:new Date().toISOString(),launches:0}}return d}
 function bumpDevice(){try{const d=getDevice();d.launches=(d.launches||0)+1;d.lastSeen=new Date().toISOString();d.version=APP_VERSION;localStorage.setItem(DEVICE_KEY,JSON.stringify(d));const el=$('devInfoLabel');if(el)el.textContent='version '+APP_VERSION+' · appareil '+d.id}catch(e){}}
 function versionLt(a,b){const p=String(a||'').split('.').map(n=>parseInt(n,10)||0),q=String(b||'').split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(p.length,q.length);i++){const x=p[i]||0,y=q[i]||0;if(x<y)return true;if(x>y)return false}return false}
@@ -3452,7 +3452,9 @@ body.glodi-modal-open{overflow:hidden!important}
 })();
 </script>
 
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="./auth-client.js?v=20261212-2"></script>
+<script src="./push-client.js?v=1"></script>
 <script src="./glodi-ai-conversation.js"></script>
 
 <script id="pwa-install-runtime">
