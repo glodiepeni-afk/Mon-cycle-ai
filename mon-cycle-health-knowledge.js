@@ -184,7 +184,9 @@
     if(best&&best.answer)return best.answer+profileHint(t);
    }
   }catch(e){}
-  const exampleId=exampleMatch(t);\n  if(exampleId){const matched=bank.find(x=>x[0]===exampleId);if(matched)return matched[2]+profileHint(t)}\n  // Repli lexical explicite : couvre aussi les formulations courtes et les fautes courantes.
+  const exampleId=exampleMatch(t);
+  if(exampleId){const matched=bank.find(x=>x[0]===exampleId);if(matched)return matched[2]+profileHint(t)}
+  // Repli lexical explicite : couvre aussi les formulations courtes et les fautes courantes.
   const rules=[
    [/sopk|polykyst|ovaires polykyst/, 'pcos'],[/endometriose/, 'endometriosis'],[/adenomyose/, 'adenomyosis'],[/fibrome/, 'fibroids'],[/thyroide/, 'thyroid'],[/menopause|perimenopause|bouffee de chaleur/, 'menopause'],[/premiere regle|premieres regles|adolescente|puberte/, 'puberty'],[/ovulation|ovule|glaire cervicale|glaire transparente/, 'ovulation'],[/periode fertile|jours fertiles|tomber enceinte/, 'fertile-window'],[/retard.*regle|regle.*retard/, 'late-period'],[/irregulier|irreguliere|cycle decale|cycle deregle/, 'irregular-causes'],[/douleur.*regle|crampe/, 'cramps-cause'],[/perte.*blanche|perte vaginale|demangeaison|brulure vaginale/, 'vaginal-discharge'],[/test.*grossesse|grossesse.*test/, 'pregnancy-test'],[/contraception|pilule|sterilet|implant/, 'contraception'],[/sport.*regle|regle.*sport|exercice.*cycle/, 'exercise'],[/stress.*cycle|sommeil.*regle/, 'sleep-stress']
   ];
