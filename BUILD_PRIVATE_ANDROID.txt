@@ -1,0 +1,1 @@
+Compilation privée de Mon Cycle. Cette branche conserve les fichiers applicatifs existants et utilise l'identifiant Android com.glodiepeni.moncycle.nouvelle. Ne pas publier sur les boutiques.
