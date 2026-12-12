@@ -72,7 +72,7 @@
  Object.assign(irregular,{
   devoir:{present:['dois','dois','doit','devons','devez','doivent'],imparfait:['devais','devais','devait','devions','deviez','devaient'],futur:['devrai','devras','devra','devrons','devrez','devront'],participe:'dû'},
   recevoir:{present:['reçois','reçois','reçoit','recevons','recevez','reçoivent'],imparfait:['recevais','recevais','recevait','recevions','receviez','recevaient'],futur:['recevrai','recevras','recevra','recevrons','recevrez','recevront'],participe:'reçu'},
-  écrire:{present:['écris','écris','écrit','écrivons','écrivez','écrivent'],imparfait:['écrivais','écrivais','écrivait','écrivions','écriviez','écrivaient'],futur:['écrirai','écriras','écrira','écrirons','écrirez','écriront'],participe:'écrit'},
+  ecrire:{present:['écris','écris','écrit','écrivons','écrivez','écrivent'],imparfait:['écrivais','écrivais','écrivait','écrivions','écriviez','écrivaient'],futur:['écrirai','écriras','écrira','écrirons','écrirez','écriront'],participe:'écrit'},
   lire:{present:['lis','lis','lit','lisons','lisez','lisent'],imparfait:['lisais','lisais','lisait','lisions','lisiez','lisaient'],futur:['lirai','liras','lira','lirons','lirez','liront'],participe:'lu'},
   boire:{present:['bois','bois','boit','buvons','buvez','boivent'],imparfait:['buvais','buvais','buvait','buvions','buviez','buvaient'],futur:['boirai','boiras','boira','boirons','boirez','boiront'],participe:'bu'},
   croire:{present:['crois','crois','croit','croyons','croyez','croient'],imparfait:['croyais','croyais','croyait','croyions','croyiez','croyaient'],futur:['croirai','croiras','croira','croirons','croirez','croiront'],participe:'cru'},
@@ -163,7 +163,7 @@
   'discipline':'Nom féminin. Capacité à suivre des règles ou des habitudes pour atteindre un objectif.',
   'creativite':'Nom féminin. Capacité à imaginer et produire des idées ou des solutions nouvelles.',
   'innovation':'Nom féminin. Introduction d’une nouveauté ou amélioration utile dans un produit, un service ou une méthode.',
-  'développement durable':'Mode de développement qui cherche à répondre aux besoins actuels sans compromettre la capacité des générations futures à répondre aux leurs.',
+  'developpement durable':'Mode de développement qui cherche à répondre aux besoins actuels sans compromettre la capacité des générations futures à répondre aux leurs.',
   'integrite':'Nom féminin. Qualité d’une personne qui agit avec honnêteté et cohérence avec ses principes.',
   'equite':'Nom féminin. Principe qui consiste à tenir compte des situations de chacun pour rechercher un traitement juste.'
  };
