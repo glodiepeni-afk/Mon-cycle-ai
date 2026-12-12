@@ -3272,3 +3272,36 @@ body.glodi-modal-open{overflow:hidden!important}
 </body></html>
 
 
+
+
+<style id="glodi-hide-legacy-customization">
+/* Les anciennes options de personnalisation ne doivent jamais rester dans la page. */
+.glodi-modal-backdrop[aria-hidden="true"]{display:none!important}
+</style>
+<script id="glodi-remove-legacy-customization">
+(function(){
+ function removeLegacyCustomization(){
+  const all=document.querySelectorAll('body *');
+  for(const el of all){
+   if(el.children.length>2)continue;
+   const label=(el.textContent||'').replace(/\\s+/g,' ').trim();
+   if(!/^Personnaliser Glodi AI(?:\\s|$)/i.test(label))continue;
+   let candidate=el;
+   for(let i=0;i<8&&candidate.parentElement&&candidate.parentElement!==document.body;i++){
+    const parent=candidate.parentElement;
+    const content=(parent.textContent||'').replace(/\\s+/g,' ');
+    if(/Choisir un avatar/i.test(content)&&/Choisir une ambiance/i.test(content)&&/Fond d'écran du chat/i.test(content)){
+     candidate=parent;break;
+    }
+    candidate=parent;
+   }
+   if(candidate&&candidate!==document.body)candidate.remove();
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeLegacyCustomization,{once:true});
+ else removeLegacyCustomization();
+ const observer=new MutationObserver(removeLegacyCustomization);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),15000);
+})();
+</script>
