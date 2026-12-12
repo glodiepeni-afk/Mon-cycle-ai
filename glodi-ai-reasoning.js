@@ -63,6 +63,21 @@
  window.askAssistant=async function(input){
   const raw=String(input||'').trim(),q=norm(raw);
   const reasoning=answer(q,raw);
+  const healthIds=new Set(['cycle','hormones','ovulation','fertilite','uterus','douleur','endometriose','sommeil','stress','immunite','vaccin','infection','nutrition','energie','activite','coeur','poumons']);
+  const healthQuestion=matchTopics(q).some(t=>healthIds.has(t.id));
+  // Les réponses médicales détaillées et le triage de sécurité ont priorité sur le raisonnement général.
+  if(healthQuestion&&typeof previous==='function'){
+   const healthResult=await previous(raw);
+   if(healthResult&&healthResult.text&&!/^Je veux bien t’aider\./.test(healthResult.text))return healthResult;
+  }
+  // Les connaissances enseignées explicitement peuvent enrichir les réponses locales.
+  try{
+   const memory=window.MonCycleUserMemory&&window.MonCycleUserMemory.get?window.MonCycleUserMemory.get():null;
+   const learned=memory&&Array.isArray(memory.knowledge)?memory.knowledge:[];
+   const tokens=q.split(' ').filter(w=>w.length>3);
+   const relevant=learned.map(x=>({text:String(x.text||''),score:tokens.filter(t=>norm(x.text||'').includes(t)).length})).filter(x=>x.text&&x.score>=2).sort((a,b)=>b.score-a.score)[0];
+   if(relevant)return {text:'D’après une information que tu m’as explicitement enseignée : '+relevant.text+'\\n\\nJe la traite comme une information personnelle fournie par toi, et non comme une vérité générale vérifiée.',src:'local-learned-knowledge',support:true};
+  }catch(e){}
   if(reasoning)return {text:reasoning,src:'glodi-local-reasoning',support:true};
   if(typeof previous==='function')return await previous(raw);
   return {text:'Je peux raisonner à partir des connaissances enregistrées localement. Reformule ta question avec un sujet précis.',src:'glodi-local-reasoning',support:false};
