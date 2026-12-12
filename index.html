@@ -2,7 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17132c">
+<meta name="theme-color" content="#ad4779">
+<meta name="apple-mobile-web-app-title" content="Mon Cycle">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -463,10 +467,29 @@ label{color:#d6d0ef!important}
 .mc-modal-actions button{flex:1;padding:13px;border-radius:14px}
 .mc-modal-note{font-size:12px;color:#aaa5c4;line-height:1.5;margin:10px 0}
 </style>
+
+<style id="pwa-install-ui-style">
+#pwaInstallBar{display:none;max-width:760px;margin:10px auto;padding:0 16px}
+#pwaInstallBar.visible{display:block}
+#pwaInstallBar .pwa-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #efd9e4;border-radius:17px;background:#fff;box-shadow:0 8px 22px #7c3b5b12}
+#pwaInstallBar p{margin:0;font-size:12px;line-height:1.4;color:#806f7b}
+#pwaInstallBar strong{display:block;color:#302432;font-size:13px;margin-bottom:2px}
+#pwaInstallBar button{flex-shrink:0;border:0;border-radius:12px;padding:10px 13px;background:#ad4779;color:#fff;font-weight:700}
+#pwaInstallHelp{position:fixed;inset:0;z-index:50000;display:none;align-items:center;justify-content:center;padding:18px;background:#17132c99}
+#pwaInstallHelp.open{display:flex}
+#pwaInstallHelp .pwa-dialog{width:min(100%,420px);background:#fffafd;border-radius:22px;padding:22px;box-shadow:0 20px 60px #0004;color:#302432}
+#pwaInstallHelp h2{margin:0 0 12px;font-size:19px}
+#pwaInstallHelp p,#pwaInstallHelp li{font-size:14px;line-height:1.6;color:#665967}
+#pwaInstallHelp ol{padding-left:22px}
+#pwaInstallHelp .pwa-close{width:100%;margin-top:10px}
+@media(display-mode:standalone){#pwaInstallBar{display:none!important}}
+</style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
 <header><div class="top"><div><div class="brand">✦ Mon Cycle AI</div><div class="sub">Mieux comprendre son corps, à son rythme.</div></div><div class="avatar" role="button" tabindex="0" title="Mon compte" onclick="show('profile')" style="cursor:pointer">♡</div></div></header>
+<div id="pwaInstallBar"><div class="pwa-inner"><p><strong>Installer Mon Cycle AI</strong><span id="pwaInstallText">Ajoute l’application à l’écran d’accueil de ton téléphone.</span></p><button type="button" id="pwaInstallButton">Installer</button></div></div>
+<div id="pwaInstallHelp" aria-hidden="true"><section class="pwa-dialog" role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle"><h2 id="pwaInstallTitle">Installer Mon Cycle AI</h2><div id="pwaInstallInstructions"></div><button type="button" class="btn pwa-close" id="pwaInstallClose">Compris</button></section></div>
 <main>
 <section id="home" class="view active">
 <div class="home-profile-card" id="homeProfileCard">
@@ -3269,6 +3292,32 @@ body.glodi-modal-open{overflow:hidden!important}
 
 <script src="./auth-client.js"></script>
 <script src="./glodi-ai-conversation.js"></script>
+
+<script id="pwa-install-runtime">
+(function(){
+ const bar=document.getElementById('pwaInstallBar'),btn=document.getElementById('pwaInstallButton');
+ const help=document.getElementById('pwaInstallHelp'),instructions=document.getElementById('pwaInstallInstructions');
+ if(!bar||!btn||!help||!instructions)return;
+ const ua=navigator.userAgent||'';
+ const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ let deferred=null;
+ function openHelp(){help.classList.add('open');help.setAttribute('aria-hidden','false')}
+ function closeHelp(){help.classList.remove('open');help.setAttribute('aria-hidden','true')}
+ document.getElementById('pwaInstallClose').addEventListener('click',closeHelp);
+ help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
+ if(standalone){bar.classList.remove('visible');return}
+ if(ios){
+  document.getElementById('pwaInstallText').textContent='Installe-la depuis Safari pour l’ouvrir comme une vraie application.';
+  instructions.innerHTML='<p>Sur iPhone ou iPad, ouvre ce lien dans <strong>Safari</strong>, puis :</p><ol><li>Appuie sur le bouton <strong>Partager</strong> (le carré avec la flèche vers le haut).</li><li>Fais défiler et choisis <strong>Sur l’écran d’accueil</strong>.</li><li>Active <strong>Ouvrir comme app web</strong> si cette option apparaît, puis appuie sur <strong>Ajouter</strong>.</li></ol><p>Ensuite, lance Mon Cycle AI depuis son icône sur l’écran d’accueil.</p>';
+  bar.classList.add('visible');btn.textContent='Comment installer';btn.addEventListener('click',openHelp);
+ }else{
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;bar.classList.add('visible')});
+  btn.addEventListener('click',async()=>{if(!deferred){instructions.innerHTML='<p>Dans le menu de ton navigateur, choisis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.</p>';openHelp();return}deferred.prompt();await deferred.userChoice;deferred=null;bar.classList.remove('visible')});
+  window.addEventListener('appinstalled',()=>bar.classList.remove('visible'));
+ }
+})();
+</script>
 </body></html>
 
 
