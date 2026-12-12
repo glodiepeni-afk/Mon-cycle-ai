@@ -79,7 +79,6 @@ async function api(request, env) {
   if (!env["MON-CYCLE-DB"]) return json({ error: "La base D1 n'est pas encore reliée au Worker (liaison DB)." }, 503);
   const url = new URL(request.url);
   const path = url.pathname;
-  if (request.method === "GET" && path === "/api/push/config") return json({ appId: env.ONESIGNAL_APP_ID || null });
   if (request.method === "POST" && path === "/api/register") {
     const data = await body(request, 12000);
     const displayName = String(data.displayName || "").trim().slice(0, 80);
@@ -130,26 +129,6 @@ async function api(request, env) {
     return json({ ok: true, termsAccepted: true });
   }
   if (!user.terms_accepted_at) return json({ error: "Tu dois accepter les conditions d'utilisation.", code: "TERMS_REQUIRED" }, 403);
-  if (request.method === "POST" && path === "/api/push/schedule") {
-    const data = await body(request, 24000);
-    const reminders = Array.isArray(data.reminders) ? data.reminders.slice(0, 24) : [];
-    const allowed = new Set(["period", "fertile", "ovulation", "late"]);
-    const now = Date.now(), created = new Date().toISOString();
-    await env["MON-CYCLE-DB"].prepare("DELETE FROM push_reminders WHERE user_id=? AND sent_at IS NULL").bind(user.id).run();
-    for (const item of reminders) {
-      const kind = String(item.kind || ""), sendAt = new Date(item.sendAt || "").getTime();
-      if (!allowed.has(kind) || !Number.isFinite(sendAt) || sendAt < now + 60000 || sendAt > now + 60 * 86400000) continue;
-      const title = String(item.title || "Mon Cycle AI").slice(0, 90);
-      const message = String(item.message || "Un rappel de Mon Cycle AI vous attend.").slice(0, 220);
-      await env["MON-CYCLE-DB"].prepare("INSERT OR IGNORE INTO push_reminders (id,user_id,kind,send_at,title,message,created_at) VALUES (?,?,?,?,?,?,?)")
-        .bind(randomToken(18), user.id, kind, new Date(sendAt).toISOString(), title, message, created).run();
-    }
-    return json({ ok: true, scheduled: reminders.length });
-  }
-  if (request.method === "DELETE" && path === "/api/push/schedule") {
-    await env["MON-CYCLE-DB"].prepare("DELETE FROM push_reminders WHERE user_id=? AND sent_at IS NULL").bind(user.id).run();
-    return json({ ok: true });
-  }
   if (request.method === "GET" && path === "/api/data") {
     const row = await env["MON-CYCLE-DB"].prepare("SELECT encrypted_payload,updated_at FROM user_data WHERE user_id=?").bind(user.id).first();
     return json({ payload: row?.encrypted_payload || null, updatedAt: row?.updated_at || null });
@@ -178,20 +157,4 @@ export default {
     }
     return env.ASSETS.fetch(request);
   },
-  async scheduled(event, env, ctx) {
-    if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY || !env["MON-CYCLE-DB"]) return;
-    const now = new Date().toISOString();
-    const due = await env["MON-CYCLE-DB"].prepare("SELECT id,user_id,title,message FROM push_reminders WHERE sent_at IS NULL AND send_at<=? ORDER BY send_at LIMIT 100").bind(now).all();
-    for (const item of (due.results || [])) {
-      try {
-        const response = await fetch("https://api.onesignal.com/notifications?c=push", {
-          method: "POST",
-          headers: { "content-type": "application/json", "authorization": "Key " + env.ONESIGNAL_REST_API_KEY },
-          body: JSON.stringify({ app_id: env.ONESIGNAL_APP_ID, include_aliases: { external_id: [item.user_id] }, target_channel: "push", headings: { fr: item.title, en: item.title }, contents: { fr: item.message, en: item.message } })
-        });
-        if (response.ok) await env["MON-CYCLE-DB"].prepare("UPDATE push_reminders SET sent_at=? WHERE id=?").bind(now, item.id).run();
-        else console.error("OneSignal push failed:", response.status, await response.text());
-      } catch (error) { console.error("OneSignal scheduled push error:", error); }
-    }
-  }
 };
