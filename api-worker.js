@@ -154,6 +154,36 @@ async function api(request, env) {
   }
   return json({ error: "Route introuvable." }, 404);
 }
+/* Proxy et cache de la base de référence MedlinePlus (>24 Mo). */
+async function referenceLibrary(request) {
+  if (request.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
+  const cache = caches.default;
+  const cacheKey = new Request(new URL("/__glodi_cache/medlineplus-health-topics.xml", request.url).toString());
+  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  } catch (_) {}
+  const indexResponse = await fetch("https://medlineplus.gov/xml.html", {
+    headers: { "Accept": "text/html" },
+    cf: { cacheTtl: 3600, cacheEverything: true }
+  });
+  if (!indexResponse.ok) return json({ error: "Catalogue MedlinePlus momentanément inaccessible." }, 502);
+  const indexHtml = await indexResponse.text();
+  const match = indexHtml.match(/href=["']([^"']*mplus_topics_\d{4}-\d{2}-\d{2}\.xml)["']/i);
+  if (!match) return json({ error: "Fichier quotidien MedlinePlus introuvable." }, 502);
+  const sourceUrl = new URL(match[1], "https://medlineplus.gov").toString();
+  const upstream = await fetch(sourceUrl, { headers: { "Accept": "application/xml,text/xml" } });
+  if (!upstream.ok) return json({ error: "Téléchargement MedlinePlus impossible." }, 502);
+  const headers = new Headers(upstream.headers);
+  headers.set("Content-Type", "application/xml; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=604800");
+  headers.set("X-Glodi-Reference-Source", "MedlinePlus / U.S. National Library of Medicine");
+  headers.set("X-Glodi-Reference-Updated", (sourceUrl.match(/mplus_topics_(\d{4}-\d{2}-\d{2})\.xml/) || [])[1] || "");
+  const response = new Response(upstream.body, { status: 200, headers });
+  try { await cache.put(cacheKey, response.clone()); } catch (error) { console.warn("MedlinePlus edge cache:", error); }
+  return response;
+}
+
 const NATIVE_ORIGINS = new Set(["https://localhost", "http://localhost", "capacitor://localhost"]);
 function withCors(response, origin) {
   if (!NATIVE_ORIGINS.has(origin)) return response;
@@ -178,6 +208,9 @@ export default {
         return withCors(new Response(null, { status: 204 }), origin);
       }
       try {
+        if (url.pathname === "/api/knowledge/medlineplus") {
+          return withCors(await referenceLibrary(request), origin);
+        }
         return withCors(await api(request, env), origin);
       } catch (error) {
         console.error("Mon Cycle AI API error:", error);
