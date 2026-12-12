@@ -2,7 +2,8 @@
    Les données du navigateur sont chiffrées avant leur envoi à D1. */
 (() => {
   "use strict";
-  const API = "/api";
+  const API = window.Capacitor?.isNativePlatform?.() ? "https://mon-cycle-v11.glodiepeni.workers.dev/api" : "/api";
+  let sessionToken = null;
   const TERMS_KEY = "mon-cycle-terms-accepted-v1";
   const TERMS_VERSION = "1.0";
   const EXCLUDED = new Set(["mon-cycle-account-api","mon-cycle-assistant-api","mon-cycle-support-anon"]);
@@ -30,7 +31,7 @@
 
   // Conserver la clé de chiffrement non exportable entre les ouvertures de l'application.
   const KEY_DB = "mon-cycle-ai-secure-session";
-  function keyStore(mode, value) {
+  function keyStore(mode, value, key = "syncKey") {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(KEY_DB, 1);
       request.onupgradeneeded = () => request.result.createObjectStore("session");
@@ -38,7 +39,7 @@
       request.onsuccess = () => {
         const db = request.result, tx = db.transaction("session", mode);
         const store = tx.objectStore("session");
-        const req = mode === "readonly" ? store.get("syncKey") : store.put(value, "syncKey");
+        const req = mode === "readonly" ? store.get(key) : store.put(value, key);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
         tx.oncomplete = () => db.close();
@@ -46,7 +47,7 @@
     });
   }
   async function clearStoredKey() {
-    try { await keyStore("readwrite", null); } catch(e) {}
+    try { await keyStore("readwrite", null, "syncKey"); await keyStore("readwrite", null, "sessionToken"); } catch(e) {}
     try {
       const request = indexedDB.open(KEY_DB, 1);
       request.onsuccess = () => {
@@ -124,9 +125,9 @@
 
   async function api(path, options = {}) {
     const response = await fetch(API + path, {
-      credentials: "same-origin",
+      credentials: API.startsWith("/") ? "same-origin" : "omit",
       ...options,
-      headers: { "content-type": "application/json", ...(options.headers || {}) }
+      headers: { "content-type": "application/json", ...(sessionToken ? { authorization: "Bearer " + sessionToken } : {}), ...(options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || (response.status === 404
@@ -258,7 +259,7 @@
     b.addEventListener("click", async () => {
       if (!confirm("Veux-tu vraiment te déconnecter ?")) return;
       try { await api("/logout", {method:"POST",body:"{}"}); } catch(e) {}
-      user = null; syncKey = null; ready = false;
+      user = null; syncKey = null; sessionToken = null; ready = false;
       await clearStoredKey();
       b.remove(); showGate();
     });
@@ -279,8 +280,9 @@
     try {
       const result = await api(registering ? "/register" : "/login", {method:"POST",body:JSON.stringify(payload)});
       user = result.user;
+      sessionToken = result.sessionToken || null;
       syncKey = await deriveKey(password, user.id, 100000);
-      try { await keyStore("readwrite", syncKey); } catch(e) { console.warn("Clé de session non persistée :", e); }
+      try { await keyStore("readwrite", syncKey); if (sessionToken) await keyStore("readwrite", sessionToken, "sessionToken"); } catch(e) { console.warn("Clé de session non persistée :", e); }
       try { legacySyncKey = await deriveKey(password, user.id, 310000); }
       catch (legacyError) { legacySyncKey = null; }
       $("mcAuthPassword").value = "";
@@ -309,7 +311,8 @@
   // Restaurer automatiquement la session serveur et la clé locale au retour dans l'application.
   async function restoreSession() {
     try {
-      const response = await fetch(API + "/me", {credentials:"same-origin",cache:"no-store"});
+      sessionToken = await keyStore("readonly", undefined, "sessionToken");
+      const response = await fetch(API + "/me", {credentials: API.startsWith("/") ? "same-origin" : "omit",cache:"no-store",headers: sessionToken ? {authorization:"Bearer "+sessionToken} : {}});
       if (!response.ok) { showGate(); return; }
       const result = await response.json();
       if (!result.user) { showGate(); return; }
