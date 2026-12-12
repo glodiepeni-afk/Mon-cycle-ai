@@ -333,5 +333,6 @@
       showGate("Connexion au compte impossible. Vérifie Internet puis réessaie.");
     }
   }
+  showGate();
   restoreSession();
 })();
