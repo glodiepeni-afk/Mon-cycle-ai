@@ -127,6 +127,12 @@ async function api(request, env) {
     return user ? json({ user: publicUser(user) }) : json({ user: null }, 401);
   }
   if (!user) return json({ error: "Connexion requise." }, 401);
+  if (request.method === "POST" && path === "/api/account/delete") {
+    await env["MON-CYCLE-DB"].prepare("DELETE FROM user_data WHERE user_id=?").bind(user.id).run();
+    await env["MON-CYCLE-DB"].prepare("DELETE FROM sessions WHERE user_id=?").bind(user.id).run();
+    await env["MON-CYCLE-DB"].prepare("DELETE FROM users WHERE id=?").bind(user.id).run();
+    return json({ ok: true, accountDeleted: true }, 200, { "set-cookie": clearCookie() });
+  }
   if (request.method === "POST" && path === "/api/terms/accept") {
     const now = new Date().toISOString();
     await env["MON-CYCLE-DB"].prepare("UPDATE users SET terms_accepted_at=?,updated_at=? WHERE id=?").bind(now, now, user.id).run();
