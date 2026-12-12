@@ -52,7 +52,7 @@
       const request = indexedDB.open(KEY_DB, 1);
       request.onsuccess = () => {
         const db=request.result,tx=db.transaction("session","readwrite");
-        tx.objectStore("session").delete("syncKey");tx.oncomplete=()=>db.close();
+        tx.objectStore("session").delete("syncKey");tx.objectStore("session").delete("sessionToken");tx.oncomplete=()=>db.close();
       };
     } catch(e) {}
   }
