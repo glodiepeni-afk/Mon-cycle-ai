@@ -1,7 +1,7 @@
 /* Glodi AI — diagnostics locaux, vérifications et auto-tests non destructifs. */
 (function(){
  'use strict';
- const VERSION='1.1.0';
+ const VERSION='1.2.0';
  function check(){
   const french=window.MonCycleFrench,health=window.MonCycleHealthKnowledge,memory=window.MonCycleUserMemory,reasoning=window.GlodiReasoning,developer=window.GlodiAIDeveloper;
   const checks=[
