@@ -4,6 +4,7 @@
  const VERSION='1.2.0';
  function check(){
   const french=window.MonCycleFrench,health=window.MonCycleHealthKnowledge,memory=window.MonCycleUserMemory,reasoning=window.GlodiReasoning,developer=window.GlodiAIDeveloper;
+  const referenceLibrary=window.GlodiReferenceLibrary;
   const checks=[
    {name:'Moteur de français',ok:!!(french&&typeof french.conjugate==='function'),detail:french?'chargé · '+(french.encyclopediaCount||0)+' entrées encyclopédiques':'absent'},
    {name:'Base santé hors ligne',ok:!!health,detail:health?'chargée · '+health.topics+' fiches':'absente'},
@@ -19,7 +20,7 @@
   checks.push({name:'Stockage local',ok:storage,detail:storage?'écriture et lecture disponibles':'stockage bloqué ou saturé'});
   let memoryStats=null;
   try{memoryStats=memory&&memory.stats?memory.stats():null}catch(e){}
-  return {version:VERSION,offline:true,ready:checks.every(x=>x.ok),checks,modules:{french:french&&french.version||null,health:health&&health.version||null,memory:memory&&memory.version||null,reasoning:reasoning&&reasoning.version||null},memory:memoryStats,reasoning:reasoning&&reasoning.stats?reasoning.stats():null};
+  return {version:VERSION,offline:true,ready:checks.every(x=>x.ok),checks,modules:{french:french&&french.version||null,health:health&&health.version||null,memory:memory&&memory.version||null,reasoning:reasoning&&reasoning.version||null,referenceLibrary:referenceLibrary&&referenceLibrary.status?referenceLibrary.status():{state:'module absent'}},memory:memoryStats,reasoning:reasoning&&reasoning.stats?reasoning.stats():null};
  }
  async function selfTest(){
   const tests=[];
