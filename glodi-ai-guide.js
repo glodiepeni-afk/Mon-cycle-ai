@@ -111,7 +111,7 @@ try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&themes[s
 try{const saved=JSON.parse(localStorage.getItem(WALL_KEY)||'null');if(saved&&Number.isInteger(saved.index)&&wallpapers[saved.index])wallpaper=saved}catch(e){}
 const css=document.createElement('style');
 css.textContent=`
-.bot-avatar,.typing-avatar{background:linear-gradient(135deg,var(--glodi-avatar-a,#bd5c8b),var(--glodi-avatar-b,#e6a0bd'))!important}
+.bot-avatar,.typing-avatar{background-color:var(--glodi-avatar-a,#bd5c8b)}
 .bot-avatar{font-size:25px!important;transition:transform .25s,background .25s}
 .assistant-msg.bot::before{content:var(--glodi-avatar,'✿')!important;background:linear-gradient(135deg,var(--glodi-avatar-a,#bd5c8b),var(--glodi-avatar-b,#e6a0bd'))!important}
 .typing-avatar{font-size:17px!important}
