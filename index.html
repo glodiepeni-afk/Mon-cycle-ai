@@ -3199,9 +3199,9 @@ body.glodi-modal-open{overflow:hidden!important}
  document.querySelectorAll('.glodi-modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeAll()}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
  const diag=document.getElementById('glodiDiagnosticPanel'),diagSlot=document.getElementById('glodiDiagnosticSlot');
- if(diag&&diagSlot)diagSlot.appendChild(diag);
+ if(diag&&diagSlot){diag.hidden=false;diagSlot.appendChild(diag)}
  const status=document.getElementById('offlineModelStatus'),statusSlot=document.getElementById('glodiOfflineStatusSlot');
- if(status&&statusSlot)statusSlot.appendChild(status);
+ if(status&&statusSlot){status.hidden=false;if(!status.textContent.trim())status.textContent='Le mode IA légère n’a pas encore été lancé.';statusSlot.appendChild(status)}
  const oldAvatarTrigger=document.querySelector('[data-mc-open]');
  if(oldAvatarTrigger)oldAvatarTrigger.addEventListener('click',window.openGlodiCustomization);
  const customize=document.getElementById('mcCustomizeModal');
