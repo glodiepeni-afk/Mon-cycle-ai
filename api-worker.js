@@ -230,7 +230,8 @@ export default {
       try {
         if (url.pathname === "/api/knowledge/conversations") {
           return withCors(await conversationLibrary(request), origin);
-        }\n        if (url.pathname === "/api/knowledge/medlineplus") {
+        }
+        if (url.pathname === "/api/knowledge/medlineplus") {
           return withCors(await referenceLibrary(request), origin);
         }
         return withCors(await api(request, env), origin);
