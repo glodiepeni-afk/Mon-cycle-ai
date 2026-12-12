@@ -3149,15 +3149,15 @@ window.runGlodiSelfTest=async function(){
 };
 </script>
 
-<div class="mc-modal-backdrop" id="mcCustomizeModal" role="dialog" aria-modal="true" aria-labelledby="mcCustomizeTitle">
- <div class="mc-modal">
+<div class="glodi-modal-backdrop" id="mcCustomizeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mcCustomizeTitle">
+ <section class="glodi-modal" role="dialog" aria-modal="true" aria-labelledby="mcCustomizeTitle">
   <div class="mc-modal-head"><h2 id="mcCustomizeTitle">Personnaliser Glodi AI</h2><button class="mc-modal-close" type="button" data-mc-close aria-label="Fermer">✕</button></div>
   <p class="mc-modal-note">Choisis ton avatar et l’ambiance de tes conversations. Tes préférences restent enregistrées sur cet appareil.</p>
   <div class="mc-modal-tabs"><button type="button" class="active" data-mc-tab="avatars">Mon avatar</button><button type="button" data-mc-tab="walls">Fond du chat</button></div>
   <div id="mcAvatarPanel"><div class="mc-choice-grid" id="mcAvatarGrid"></div></div>
   <div id="mcWallPanel" hidden><div class="mc-wall-grid" id="mcWallGrid"></div></div>
   <div class="mc-modal-actions"><button type="button" class="btn secondary" data-mc-close>Annuler</button><button type="button" class="btn" id="mcSaveCustomize">Enregistrer</button></div>
- </div>
+ </section>
 </div>
 
 <script id="glodi-customization-runtime">
@@ -3179,9 +3179,9 @@ window.runGlodiSelfTest=async function(){
  avatarChoices.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='mc-avatar-choice';b.dataset.avatar=v;b.innerHTML='<span>'+v+'</span><small>Avatar '+String(i+1).padStart(2,'0')+'</small>';b.addEventListener('click',()=>{selectedAvatar=v;refresh()});avatarGrid.appendChild(b)});
  walls.forEach(([name,bg])=>{const b=document.createElement('button');b.type='button';b.className='mc-wall-choice';b.dataset.wall=bg;b.textContent=name;b.style.background=bg;b.addEventListener('click',()=>{selectedWall=bg;refresh()});wallGrid.appendChild(b)});
  function refresh(){avatarGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selectedAvatar));wallGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.wall===selectedWall))}
- function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});const chat=document.getElementById('chat');if(chat)chat.style.setProperty('--mc-chat-bg',selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open')}
- function open(){selectedAvatar=localStorage.getItem('glodi-avatar')||selectedAvatar;selectedWall=localStorage.getItem('glodi-chat-wall')||selectedWall;refresh();modal.classList.add('open');document.body.style.overflow='hidden'}
- function close(){modal.classList.remove('open');document.body.style.overflow=''}
+ function apply(){try{localStorage.setItem('glodi-avatar',selectedAvatar);localStorage.setItem('glodi-chat-wall',selectedWall)}catch(e){}document.querySelectorAll('.bot-avatar,.big-avatar,.avatar').forEach(el=>{if(el&&!el.querySelector('img'))el.textContent=selectedAvatar});const chat=document.getElementById('chat');if(chat)chat.style.setProperty('--mc-chat-bg',selectedWall);const photo=document.getElementById('homeProfilePhoto');if(photo&&!photo.querySelector('img'))photo.textContent=selectedAvatar;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
+ function open(){selectedAvatar=localStorage.getItem('glodi-avatar')||selectedAvatar;selectedWall=localStorage.getItem('glodi-chat-wall')||selectedWall;refresh();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}
+ function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('glodi-modal-open');document.body.style.overflow=''}
  document.querySelectorAll('[data-mc-open]').forEach(b=>b.addEventListener('click',open));
  modal.querySelectorAll('[data-mc-close]').forEach(b=>b.addEventListener('click',close));
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
@@ -3252,7 +3252,7 @@ body.glodi-modal-open{overflow:hidden!important}
  function show(id){closeAll();const el=document.getElementById(id);if(!el)return;el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}
  window.openGlodiSettingsHub=()=>show('glodiSettingsHub');
  window.openGlodiSubwindow=show;
- window.openGlodiCustomization=()=>{closeAll();const el=document.getElementById('mcCustomizeModal');if(el){el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.classList.add('glodi-modal-open');document.body.style.overflow='hidden'}};
+ window.openGlodiCustomization=()=>show('mcCustomizeModal');
  document.querySelectorAll('.glodi-modal-backdrop [data-glodi-close]').forEach(b=>b.addEventListener('click',closeAll));
  document.querySelectorAll('.glodi-modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeAll()}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
