@@ -423,9 +423,10 @@ hr{border:0;border-top:1px solid #f0e5ef}
   <div class="chat-head">
     <div class="bot-avatar">✿</div>
     <div><div class="chat-head-title">Glodi AI</div><div class="chat-status"><i class="status-dot"></i> Glodi AI · prête à discuter</div></div>
-    <div class="chat-tools"><button class="icon-btn" id="offlineModelBtn" title="Activer le mode IA léger hors ligne" aria-label="Activer le mode IA léger hors ligne" onclick="prepareOfflineModel()">⚡ IA légère</button><button class="icon-btn" title="Historique des conversations" aria-label="Historique des conversations" onclick="toggleChatHistory()">🕘</button><button class="icon-btn" title="Effacer la conversation" aria-label="Effacer la conversation" onclick="clearChat()">⌫</button></div>
+    <div class="chat-tools"><button class="icon-btn" id="offlineModelBtn" title="Activer le mode IA léger hors ligne" aria-label="Activer le mode IA léger hors ligne" onclick="prepareOfflineModel()">⚡ IA légère</button><button class="icon-btn" id="glodiDiagnosticBtn" title="Diagnostic de Glodi AI" aria-label="Diagnostic de Glodi AI" onclick="toggleGlodiDiagnostic()">⚙️</button><button class="icon-btn" title="Historique des conversations" aria-label="Historique des conversations" onclick="toggleChatHistory()">🕘</button><button class="icon-btn" title="Effacer la conversation" aria-label="Effacer la conversation" onclick="clearChat()">⌫</button></div>
   </div>
   <div id="offlineModelStatus" class="offline-model-status" aria-live="polite" hidden></div>
+  <div id="glodiDiagnosticPanel" class="card" hidden style="margin:10px 0;padding:14px;background:#fbf8ff;border:1px solid #e9e0f8"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Diagnostic Glodi AI</strong><button type="button" class="icon-btn" onclick="toggleGlodiDiagnostic(false)" aria-label="Fermer le diagnostic">✕</button></div><p id="glodiDiagnosticSummary" style="font-size:12px;color:var(--muted);margin:8px 0">Vérification des modules…</p><div id="glodiDiagnosticChecks" style="font-size:12px;line-height:1.8"></div><button type="button" class="btn" style="margin-top:10px;width:100%" onclick="runGlodiSelfTest()">Lancer les tests de Glodi AI</button><div id="glodiDiagnosticTests" style="font-size:12px;line-height:1.8;margin-top:8px" aria-live="polite"></div></div>
   <div id="chat" class="chat-window" role="log" aria-live="polite" aria-label="Conversation avec Glodi AI">
     <div class="assistant-msg bot">Coucou 🌸 Comment vas-tu aujourd’hui ? Je suis contente de discuter avec toi. Tu peux me raconter ta journée, me poser une question ou simplement venir papoter. 💗</div>
   </div>
@@ -2983,6 +2984,33 @@ body.mc-terms-locked{overflow:hidden!important}
 </script>
 <style>@keyframes mcTermsNudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}</style>
 
+<script>
+/* Diagnostic accessible de Glodi AI sur mobile. */
+window.toggleGlodiDiagnostic=function(force){
+ const panel=document.getElementById('glodiDiagnosticPanel');if(!panel)return;
+ panel.hidden=typeof force==='boolean'?!force:!panel.hidden;
+ if(!panel.hidden)window.refreshGlodiDiagnostic();
+};
+window.refreshGlodiDiagnostic=function(){
+ const summary=document.getElementById('glodiDiagnosticSummary'),list=document.getElementById('glodiDiagnosticChecks');
+ if(!summary||!list)return;
+ if(!window.GlodiAIStatus){summary.textContent='Module de diagnostic non chargé.';list.textContent='Recharge l’application avec Internet.';return}
+ const report=window.GlodiAIStatus.check();
+ summary.textContent=(report.ready?'Modules principaux disponibles':'Certains modules sont indisponibles')+' · Diagnostic '+report.version;
+ list.replaceChildren();
+ report.checks.forEach(item=>{const row=document.createElement('div');row.textContent=(item.ok?'✓ ':'⚠ ')+item.name+' — '+item.detail;row.style.color=item.ok?'#39745f':'#a45b32';list.appendChild(row)});
+};
+window.runGlodiSelfTest=async function(){
+ const target=document.getElementById('glodiDiagnosticTests');if(!target)return;
+ target.textContent='Tests en cours…';
+ if(!window.GlodiAIStatus){target.textContent='Module de diagnostic absent.';return}
+ try{
+  const result=await window.GlodiAIStatus.selfTest();target.replaceChildren();
+  result.tests.forEach(item=>{const row=document.createElement('div');row.textContent=(item.ok?'✓ ':'✕ ')+item.name+' — '+item.detail;row.style.color=item.ok?'#39745f':'#a33d4d';target.appendChild(row)});
+  const total=document.createElement('strong');total.textContent='Résultat : '+result.tests.filter(x=>x.ok).length+'/'+result.tests.length+' tests réussis';target.appendChild(total);
+ }catch(error){target.textContent='Échec des tests : '+String(error&&error.message||error)}
+};
+</script>
 </body></html>
 
 
