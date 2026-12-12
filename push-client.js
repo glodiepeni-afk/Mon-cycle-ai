@@ -16,18 +16,14 @@
       const cfg = await api("/push/config");
       if(!cfg.appId) throw new Error("L'identifiant OneSignal n'est pas encore configuré.");
       if(!window.OneSignalDeferred) window.OneSignalDeferred=[];
-      await new Promise((resolve,reject)=>{
-        const timer=setTimeout(()=>reject(new Error("Le SDK OneSignal ne répond pas.")),15000);
+      return await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error("Le SDK OneSignal ne répond pas.")),20000);
         window.OneSignalDeferred.push(async OneSignal=>{
           try{
             await OneSignal.init({appId:cfg.appId,serviceWorkerPath:"/sw.js",serviceWorkerParam:{scope:"/"}});
             clearTimeout(timer);resolve(OneSignal);
           }catch(e){clearTimeout(timer);reject(e);}
         });
-      });
-      return await new Promise((resolve,reject)=>{
-        window.OneSignalDeferred.push(async OneSignal=>resolve(OneSignal));
-        setTimeout(()=>reject(new Error("Initialisation OneSignal impossible.")),10000);
       });
     })().catch(e=>{initialized=null;throw e;});
     return initialized;
