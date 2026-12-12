@@ -4,7 +4,8 @@
 (function(){
  'use strict';
  const VERSION='1.0.0';
- const ENDPOINT=(location.protocol==='capacitor:'||location.protocol==='file:')?'https://mon-cycle-v11.glodiepeni.workers.dev/api/knowledge/conversations':'/api/knowledge/conversations';
+ const NATIVE=location.protocol==='capacitor:'||location.protocol==='file:';
+ const ENDPOINT=NATIVE?'./data/conversations.jsonl.gz':'/api/knowledge/conversations';
  let pairs=[],state='not-downloaded',loadPromise=null;
  const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
  const stop=new Set('avec dans pour mais donc alors quand quoi comment pourquoi parce cette cela comme plus moins être avoir faire peux peut vous nous elle elles ils leur une des les est sont suis ton mon ma mes tes ses aux sur par pas qui que quoi'.split(' '));
