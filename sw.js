@@ -1,19 +1,20 @@
 /* Mon Cycle AI — cache hors ligne progressif pour l'application et ses moteurs locaux. */
 'use strict';
-const CACHE='mon-cycle-shell-v13';
+const CACHE='mon-cycle-shell-v14';
 const CORE=[
  './',
  './index.html',
  './manifest.webmanifest',
  './icon.svg',
+ './auth-client.js',
  './mon-cycle-french-engine.js',
  './mon-cycle-health-knowledge.js',
  './mon-cycle-user-memory.js',
  './glodi-ai-guide.js',
- './avatars/glodi-avatars.webp',
  './glodi-ai-reasoning.js',
  './glodi-ai-readiness.js',
  './glodi-ai-conversation.js',
+ './avatars/glodi-avatars.webp',
  './worker.js'
 ];
 self.addEventListener('install',event=>{
