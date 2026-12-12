@@ -10,6 +10,7 @@
    {name:'Mémoire utilisateur',ok:!!(memory&&typeof memory.get==='function'&&typeof memory.remember==='function'),detail:memory?'chargée · lecture et apprentissage disponibles':'absente'},
    {name:'Moteur de raisonnement',ok:!!(reasoning&&typeof reasoning.explain==='function'),detail:reasoning?'chargé · '+(reasoning.stats().topics||0)+' domaines':'absent'},
    {name:'Profil développeur',ok:!!(developer&&developer.name&&developer.company),detail:developer?'chargé':'absent'},
+    {name:'Salutations sur demande uniquement',ok:!!(window.GlodiAIConversation&&typeof window.GlodiAIConversation.isGreeting==='function'),detail:window.GlodiAIConversation?'règle active · aucune salutation spontanée':'module de conversation absent'},
    {name:'Service Worker',ok:'serviceWorker' in navigator,detail:('serviceWorker' in navigator)?'pris en charge par ce navigateur':'non pris en charge'},
    {name:'Application contrôlée hors ligne',ok:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),detail:navigator.serviceWorker&&navigator.serviceWorker.controller?'service worker actif sur cette page':'pas encore actif · recharge après la première ouverture en ligne'}
   ];
@@ -31,6 +32,15 @@
   await run('Réponse de français hors ligne',async()=>{
    const r=await ask('Que veut dire bienveillance ?');
    return {ok:!!(r&&r.text&&r.text.length>20),detail:r&&r.src||'aucune source indiquée'};
+  });
+  await run('Salutations uniquement sur demande',async()=>{
+   const policy=window.GlodiAIConversation;
+   const ok=!!(policy&&policy.isGreeting('Salut !')&&!policy.isGreeting('Peux-tu m’aider ?'));
+   return {ok,detail:ok?'salutation reconnue uniquement si elle vient de l’utilisateur':'règle de salutation absente ou incorrecte'};
+  });
+  await run('Base de connaissances enrichie',async()=>{
+   const count=window.GlodiAIConversation&&window.GlodiAIConversation.knowledgeAdded||0;
+   return {ok:count>=10,detail:count+' nouvelles fiches locales disponibles'};
   });
   await run('Conjugaison française',async()=>{
    const forms=window.MonCycleFrench&&window.MonCycleFrench.conjugate('être','present');
