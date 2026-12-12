@@ -76,7 +76,7 @@
   lire:{present:['lis','lis','lit','lisons','lisez','lisent'],imparfait:['lisais','lisais','lisait','lisions','lisiez','lisaient'],futur:['lirai','liras','lira','lirons','lirez','liront'],participe:'lu'},
   boire:{present:['bois','bois','boit','buvons','buvez','boivent'],imparfait:['buvais','buvais','buvait','buvions','buviez','buvaient'],futur:['boirai','boiras','boira','boirons','boirez','boiront'],participe:'bu'},
   croire:{present:['crois','crois','croit','croyons','croyez','croient'],imparfait:['croyais','croyais','croyait','croyions','croyiez','croyaient'],futur:['croirai','croiras','croira','croirons','croirez','croiront'],participe:'cru'},
-  connaître:{present:['connais','connais','connaît','connaissons','connaissez','connaissent'],imparfait:['connaissais','connaissais','connaissait','connaissions','connaissiez','connaissaient'],futur:['connaîtrai','connaîtras','connaîtra','connaîtrons','connaîtrez','connaîtront'],participe:'connu'},
+  connaitre:{present:['connais','connais','connaît','connaissons','connaissez','connaissent'],imparfait:['connaissais','connaissais','connaissait','connaissions','connaissiez','connaissaient'],futur:['connaîtrai','connaîtras','connaîtra','connaîtrons','connaîtrez','connaîtront'],participe:'connu'},
   mettre:{present:['mets','mets','met','mettons','mettez','mettent'],imparfait:['mettais','mettais','mettait','mettions','mettiez','mettaient'],futur:['mettrai','mettras','mettra','mettrons','mettrez','mettront'],participe:'mis'},
   partir:{present:['pars','pars','part','partons','partez','partent'],imparfait:['partais','partais','partait','partions','partiez','partaient'],futur:['partirai','partiras','partira','partirons','partirez','partiront'],participe:'parti'},
   sortir:{present:['sors','sors','sort','sortons','sortez','sortent'],imparfait:['sortais','sortais','sortait','sortions','sortiez','sortaient'],futur:['sortirai','sortiras','sortira','sortirons','sortirez','sortiront'],participe:'sorti'},
@@ -93,12 +93,12 @@
   comprendre:{present:['comprends','comprends','comprend','comprenons','comprenez','comprennent'],imparfait:['comprenais','comprenais','comprenait','comprenions','compreniez','comprenaient'],futur:['comprendrai','comprendras','comprendra','comprendrons','comprendrez','comprendront'],participe:'compris'},
   conduire:{present:['conduis','conduis','conduit','conduisons','conduisez','conduisent'],imparfait:['conduisais','conduisais','conduisait','conduisions','conduisiez','conduisaient'],futur:['conduirai','conduiras','conduira','conduirons','conduirez','conduiront'],participe:'conduit'},
   construire:{present:['construis','construis','construit','construisons','construisez','construisent'],imparfait:['construisais','construisais','construisait','construisions','construisiez','construisaient'],futur:['construirai','construiras','construira','construirons','construirez','construiront'],participe:'construit'},
-  naître:{present:['nais','nais','naît','naissons','naissez','naissent'],imparfait:['naissais','naissais','naissait','naissions','naissiez','naissaient'],futur:['naîtrai','naîtras','naîtra','naîtrons','naîtrez','naîtront'],participe:'né'},
+  naitre:{present:['nais','nais','naît','naissons','naissez','naissent'],imparfait:['naissais','naissais','naissait','naissions','naissiez','naissaient'],futur:['naîtrai','naîtras','naîtra','naîtrons','naîtrez','naîtront'],participe:'né'},
   envoyer:{present:['envoie','envoies','envoie','envoyons','envoyez','envoient'],imparfait:['envoyais','envoyais','envoyait','envoyions','envoyiez','envoyaient'],futur:['enverrai','enverras','enverra','enverrons','enverrez','enverront'],participe:'envoyé'},
   payer:{present:['paie','paies','paie','payons','payez','paient'],imparfait:['payais','payais','payait','payions','payiez','payaient'],futur:['paierai','paieras','paiera','paierons','paierez','paieront'],participe:'payé'},
   appeler:{present:['appelle','appelles','appelle','appelons','appelez','appellent'],imparfait:['appelais','appelais','appelait','appelions','appeliez','appelaient'],futur:['appellerai','appelleras','appellera','appellerons','appellerez','appelleront'],participe:'appelé'},
   manger:{present:['mange','manges','mange','mangeons','mangez','mangent'],imparfait:['mangeais','mangeais','mangeait','mangions','mangiez','mangeaient'],futur:['mangerai','mangeras','mangera','mangerons','mangerez','mangeront'],participe:'mangé'},
-  commencer:{present:['commence','commences','commence','commençons','commencez','commencent'],imparfait:['commençais','commençais','commençait','commencions','commenciez','commençaient'],futur:['commencerai','commenceras','commencera','commencerons','commencerez','commencèrent'],participe:'commencé'}
+  commencer:{present:['commence','commences','commence','commençons','commencez','commencent'],imparfait:['commençais','commençais','commençait','commencions','commenciez','commençaient'],futur:['commencerai','commenceras','commencera','commencerons','commencerez','commenceront'],participe:'commencé'}
  });
  grammar.push(
   {keys:['complement circonstanciel','complement de phrase','cc'],a:'Le complément circonstanciel précise les circonstances de l’action : le lieu (où ?), le temps (quand ?), la manière (comment ?), la cause (pourquoi ?), le but ou le moyen. Exemple : « Demain, elle viendra en bus » : demain indique le temps et en bus le moyen.'},
@@ -154,22 +154,22 @@
  const definitions={
   'bienveillance':'Nom féminin. Attitude d’une personne qui cherche sincèrement le bien d’autrui, avec respect et attention.',
   'empathie':'Nom féminin. Capacité à comprendre ou à ressentir, en partie, ce qu’une autre personne éprouve, sans nécessairement vivre la même chose.',
-  'résilience':'Nom féminin. Capacité à s’adapter et à se reconstruire après une difficulté ou une épreuve.',
-  'persévérance':'Nom féminin. Effort soutenu pour poursuivre un objectif malgré les obstacles.',
+  'resilience':'Nom féminin. Capacité à s’adapter et à se reconstruire après une difficulté ou une épreuve.',
+  'perseverance':'Nom féminin. Effort soutenu pour poursuivre un objectif malgré les obstacles.',
   'respect':'Nom masculin. Considération accordée à une personne, à ses droits, à ses choix ou à une règle.',
   'responsabilité':'Nom féminin. Obligation d’assumer les conséquences de ses actes ou d’un rôle.',
   'confiance':'Nom féminin. Sentiment de sécurité ou de fiabilité envers une personne, une chose ou soi-même.',
   'motivation':'Nom féminin. Ensemble des raisons qui donnent envie d’agir ou de poursuivre un objectif.',
   'discipline':'Nom féminin. Capacité à suivre des règles ou des habitudes pour atteindre un objectif.',
-  'créativité':'Nom féminin. Capacité à imaginer et produire des idées ou des solutions nouvelles.',
+  'creativite':'Nom féminin. Capacité à imaginer et produire des idées ou des solutions nouvelles.',
   'innovation':'Nom féminin. Introduction d’une nouveauté ou amélioration utile dans un produit, un service ou une méthode.',
   'développement durable':'Mode de développement qui cherche à répondre aux besoins actuels sans compromettre la capacité des générations futures à répondre aux leurs.',
-  'intégrité':'Nom féminin. Qualité d’une personne qui agit avec honnêteté et cohérence avec ses principes.',
-  'équité':'Nom féminin. Principe qui consiste à tenir compte des situations de chacun pour rechercher un traitement juste.'
+  'integrite':'Nom féminin. Qualité d’une personne qui agit avec honnêteté et cohérence avec ses principes.',
+  'equite':'Nom féminin. Principe qui consiste à tenir compte des situations de chacun pour rechercher un traitement juste.'
  };
  function extraLocalAnswer(q){
-  const calc=q.match(/(?:combien font|calcule|calculer)\s+(-?\d+(?:[.,]\d+)?)\s*(\+|plus|moins|-|\*|x|fois|\/|divise par)\s*(-?\d+(?:[.,]\d+)?)/);
-  if(calc){const a=Number(calc[1].replace(',','.')),b=Number(calc[3].replace(',','.')),op=calc[2];let v=op==='+'||op==='plus'?a+b:op==='-'||op==='moins'?a-b:op==='*'||op==='x'||op==='fois'?a*b:b===0?null:a/b;return v===null?'La division par zéro est impossible.':'Résultat : '+Number(v.toFixed(8))+'.';}
+  const calc=q.match(/(?:combien font|calcule|calculer)\s+(-?\d+(?:[.,]\d+)?)\s*(plus|moins|fois|x|divise par)\s*(-?\d+(?:[.,]\d+)?)/);
+  if(calc){const a=Number(calc[1].replace(',','.')),b=Number(calc[3].replace(',','.')),op=calc[2];let v=op==='plus'?a+b:op==='moins'?a-b:op==='x'||op==='fois'?a*b:b===0?null:a/b;return v===null?'La division par zéro est impossible.':'Résultat : '+Number(v.toFixed(8))+'.';}
   const d=q.match(/^(?:definition de|que signifie|que veut dire|explique le mot)\s+(.+?)\??$/);
   if(d){const key=d[1].trim();if(definitions[key])return '📖 '+key+' : '+definitions[key];}
   const grammarKeys=['cod','coi','accord sujet verbe','accord du participe passe','complement circonstanciel','attribut du sujet','voix passive','conditionnel','subjonctif','discours direct','accord adjectif'];
