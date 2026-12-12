@@ -56,7 +56,9 @@ async function body(request, max = 1024 * 1024) {
   return value;
 }
 async function currentUser(request, env) {
-  const token = readCookie(request, SESSION_COOKIE);
+  const authorization = request.headers.get('Authorization') || '';
+  const bearer = authorization.match(/^Bearer\s+(.+)$/i);
+  const token = bearer ? bearer[1].trim() : readCookie(request, SESSION_COOKIE);
   if (!token) return null;
   const tokenHash = await digest(token);
   const row = await env["MON-CYCLE-DB"].prepare(
@@ -70,7 +72,7 @@ async function startSession(userId, env) {
   const expires = new Date(now.getTime() + SESSION_DAYS * 86400000);
   await env["MON-CYCLE-DB"].prepare("INSERT INTO sessions (token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)")
     .bind(await digest(token), userId, expires.toISOString(), now.toISOString()).run();
-  return cookie(token, SESSION_DAYS * 86400);
+  return { token, cookie: cookie(token, SESSION_DAYS * 86400) };
 }
 function publicUser(user) {
   return { id: user.id, email: user.email, displayName: user.display_name, termsAccepted: !!user.terms_accepted_at };
@@ -98,8 +100,8 @@ async function api(request, env) {
       if (String(error).toLowerCase().includes("unique")) return json({ error: "Cette adresse e-mail possède déjà un compte. Connecte-toi." }, 409);
       throw error;
     }
-    const setCookie = await startSession(id, env);
-    return json({ user: { id, email, displayName, termsAccepted: false } }, 201, { "set-cookie": setCookie });
+    const session = await startSession(id, env);
+    return json({ user: { id, email, displayName, termsAccepted: false }, sessionToken: session.token }, 201, { "set-cookie": session.cookie });
   }
   if (request.method === "POST" && path === "/api/login") {
     const data = await body(request, 12000);
@@ -110,11 +112,13 @@ async function api(request, env) {
     if (!user || candidateHash !== user.password_hash) {
       return json({ error: "Adresse e-mail ou mot de passe incorrect." }, 401);
     }
-    const setCookie = await startSession(user.id, env);
-    return json({ user: publicUser(user) }, 200, { "set-cookie": setCookie });
+    const session = await startSession(user.id, env);
+    return json({ user: publicUser(user), sessionToken: session.token }, 200, { "set-cookie": session.cookie });
   }
   if (request.method === "POST" && path === "/api/logout") {
-    const token = readCookie(request, SESSION_COOKIE);
+    const authorization = request.headers.get('Authorization') || '';
+    const bearer = authorization.match(/^Bearer\s+(.+)$/i);
+    const token = bearer ? bearer[1].trim() : readCookie(request, SESSION_COOKIE);
     if (token) await env["MON-CYCLE-DB"].prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
     return json({ ok: true }, 200, { "set-cookie": clearCookie() });
   }
@@ -144,15 +148,34 @@ async function api(request, env) {
   }
   return json({ error: "Route introuvable." }, 404);
 }
+const NATIVE_ORIGINS = new Set(["https://localhost", "http://localhost", "capacitor://localhost"]);
+function withCors(response, origin) {
+  if (!NATIVE_ORIGINS.has(origin)) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", origin);
+  headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  headers.set("Access-Control-Max-Age", "86400");
+  headers.append("Vary", "Origin");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
+      const origin = request.headers.get("Origin") || "";
+      if (origin && !NATIVE_ORIGINS.has(origin) && origin !== url.origin) {
+        return json({ error: "Origine non autorisée." }, 403);
+      }
+      if (request.method === "OPTIONS") {
+        if (!NATIVE_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+        return withCors(new Response(null, { status: 204 }), origin);
+      }
       try {
-        return await api(request, env);
+        return withCors(await api(request, env), origin);
       } catch (error) {
         console.error("Mon Cycle AI API error:", error);
-        return json({ error: "Erreur serveur. Réessaie plus tard." }, 500);
+        return withCors(json({ error: "Erreur serveur. Réessaie plus tard." }, 500), origin);
       }
     }
     return env.ASSETS.fetch(request);
