@@ -56,3 +56,12 @@ Dépôt : https://github.com/glodiepeni-afk/Mon-cycle-ai
 ## Bibliothèque de référence MedlinePlus
 
 Glodi AI peut compléter ses connaissances locales avec le fichier XML quotidien MedlinePlus de la U.S. National Library of Medicine (résumés et liens de santé en anglais et en espagnol). Le Worker relaie et met en cache le fichier à l’adresse `/api/knowledge/medlineplus` ; le Service Worker le conserve ensuite sur l’appareil. Les réponses destinées à l’utilisateur restent en français et doivent reformuler les références sans les présenter comme un diagnostic. Attribution requise : « Source: MedlinePlus, National Library of Medicine ». MedlinePlus ne sponsorise ni n’approuve Mon Cycle. Le contenu est informatif et ne remplace pas un professionnel de santé.
+
+
+## Corpus conversationnel OpenAssistant
+
+- Module : `glodi-ai-conversation-corpus.js`.
+- Source : OpenAssistant OASST1, corpus de dialogues humain-assistant en 35 langues, sous licence Apache-2.0.
+- Le fichier de messages prêt à l'export est téléchargé à la demande, décompressé progressivement et filtré pour ne conserver que les paires françaises validées. Les exemples retrouvés servent à guider le style et la structure des réponses, pas à remplacer le modèle ni à garantir l'exactitude des informations.
+- Le corpus complet représente plus de 60 Mo une fois les données décompressées (la taille du fichier téléchargé est plus faible car il est compressé). Le premier téléchargement nécessite Internet; les dialogues français indexés restent en mémoire pour la session.
+- Attribution : OpenAssistant OASST1, https://huggingface.co/datasets/OpenAssistant/oasst1 — licence Apache-2.0.
