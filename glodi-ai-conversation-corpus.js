@@ -4,7 +4,7 @@
 (function(){
  'use strict';
  const VERSION='1.0.0';
- const NATIVE=location.protocol==='capacitor:'||location.protocol==='file:';
+ const NATIVE=!!(window.MCNative&&window.MCNative.Capacitor&&window.MCNative.Capacitor.isNativePlatform&&window.MCNative.Capacitor.isNativePlatform())||location.protocol==='capacitor:'||location.protocol==='file:';
  const ENDPOINT=NATIVE?'./data/conversations.jsonl.gz':'/api/knowledge/conversations';
  let pairs=[],state='not-downloaded',loadPromise=null;
  const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
