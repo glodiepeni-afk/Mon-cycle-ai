@@ -3471,3 +3471,15 @@ body.glodi-modal-open{overflow:hidden!important}
 })();
 </script>
 
+
+
+<style id="mc-account-cleanup-and-password-eye">
+/* L'inscription/connexion est centralisée sur l'écran d'accueil sécurisé.
+   La rubrique Mon compte conserve uniquement les réglages et outils personnels. */
+#accountLoggedOut,#accountLoggedIn{display:none!important}
+.mc-password-wrap{display:flex!important;align-items:center;position:relative;width:100%;min-width:0}
+.mc-password-wrap>input{flex:1;min-width:0;padding-right:56px!important}
+.mc-password-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:40px;min-height:40px;border:0;border-radius:10px;background:#fff0f6;color:#ad4779;font-size:19px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.mc-password-eye:focus-visible{outline:2px solid #ad4779;outline-offset:2px}
+</style>
+
