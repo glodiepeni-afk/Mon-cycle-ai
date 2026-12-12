@@ -1168,7 +1168,71 @@ function initChatInput(){
  field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendQuestion();}});
  field.addEventListener('input',()=>{field.style.height='48px';field.style.height=Math.min(field.scrollHeight,112)+'px';});
 }
+function nativeLocalNotifications(){
+ const bridge=window.MCNative;
+ return bridge?.Capacitor?.isNativePlatform?.() ? bridge.LocalNotifications : null;
+}
+function notificationId(value){
+ let hash=0;for(let i=0;i<String(value).length;i++)hash=((hash*31)+String(value).charCodeAt(i))|0;
+ return 10000+Math.abs(hash%100000000);
+}
+async function nativeHasPermission(plugin){
+ if(!plugin)return false;
+ try{const p=await plugin.checkPermissions();return p.display==='granted'}catch(e){return false}
+}
+async function scheduleNativeCycleReminders(){
+ const plugin=nativeLocalNotifications();if(!plugin||!await nativeHasPermission(plugin))return;
+ const previous=JSON.parse(localStorage.getItem('mc-native-cycle-ids')||'[]');
+ if(previous.length)try{await plugin.cancel({notifications:previous.map(id=>({id}))})}catch(e){}
+ const p=phaseInfo();if(!p)return;
+ const events=[
+  {date:p.next,days:[0,1,2,3],key:'period',title:'🌸 Tes règles approchent',body:d=>d===0?'Tes règles sont estimées aujourd’hui. Pense à préparer ce dont tu as besoin.':'Tes prochaines règles sont estimées dans '+d+' jour(s). Pense à anticiper. Cette date reste approximative.'},
+  {date:p.fertileStart,days:[0,1],key:'fertile',title:'💜 Début de la période fertile estimée',body:d=>d===0?'Ta fenêtre fertile estimée commence aujourd’hui.':'Ta fenêtre fertile estimée pourrait commencer demain. Les prévisions du calendrier ne sont pas une contraception.'},
+  {date:p.ov,days:[0,1],key:'ovulation',title:'🥚 Ovulation estimée',body:d=>d===0?'Ton ovulation est estimée aujourd’hui. Cette date peut varier d’un cycle à l’autre.':'Ton ovulation est estimée pour demain. Cette date peut varier d’un cycle à l’autre.'}
+ ];
+ const notifications=[],now=new Date(),today=iso(now);
+ for(const ev of events)for(const offset of ev.days){
+  const date=new Date(ev.date+'T09:00:00');date.setDate(date.getDate()-offset);
+  const key='mon-cycle-'+ev.key+'-'+ev.date+'-'+offset;
+  if(date<=now){
+   if(iso(date)!==today||localStorage.getItem(key))continue;
+   date.setTime(now.getTime()+5000);localStorage.setItem(key,'1');
+  }
+  notifications.push({id:notificationId(key),title:ev.title,body:ev.body(offset),schedule:{at:date},smallIcon:'ic_stat_icon_config_sample',iconColor:'#ad4779'});
+ }
+ if(notifications.length)await plugin.schedule({notifications});
+ localStorage.setItem('mc-native-cycle-ids',JSON.stringify(notifications.map(n=>n.id)));
+}
+async function scheduleNativeDailyReminders(){
+ const plugin=nativeLocalNotifications();if(!plugin||!await nativeHasPermission(plugin))return;
+ const notifications=[],now=new Date();
+ for(let day=1;day<=14;day++){
+  const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+day,20,0,0,0);
+  notifications.push({id:21000+day,title:'Mon Cycle 🌸',body:'Petit rappel du jour : note tes règles, ton humeur ou tes symptômes dans le Journal pour suivre ton cycle 💗',schedule:{at},smallIcon:'ic_stat_icon_config_sample',iconColor:'#ad4779'});
+ }
+ try{await plugin.cancel({notifications:Array.from({length:14},(_,i)=>({id:21001+i}))})}catch(e){}
+ await plugin.schedule({notifications});
+}
+async function scheduleNativeLateAlert(){
+ const plugin=nativeLocalNotifications();if(!plugin||!await nativeHasPermission(plugin))return;
+ try{await plugin.cancel({notifications:[{id:31001}]})}catch(e){}
+ const ls=lastStart();if(!ls)return;
+ const at=new Date(ls+'T09:00:00');at.setDate(at.getDate()+data.cycle+7);
+ const now=new Date(),late=diff(ls,iso(now))-data.cycle;
+ if(at>now){
+  await plugin.schedule({notifications:[{id:31001,title:'Mon Cycle 🌸 — suivi de tes règles',body:'Tes règles pourraient avoir du retard par rapport à ton cycle habituel. Un décalage peut arriver ; les dates du calendrier restent des estimations.',schedule:{at},smallIcon:'ic_stat_icon_config_sample',iconColor:'#ad4779'}]});
+ }else if(late>=7){
+  const key='mon-cycle-late-'+ls;
+  if(!localStorage.getItem(key)){localStorage.setItem(key,'1');await sendCycleNotification('Mon Cycle 🌸 — retard de règles','Tes règles ont environ '+late+' jours de retard par rapport à ton cycle habituel ('+data.cycle+' jours). Un décalage peut arriver. Si une grossesse est possible, un test peut vous renseigner ; si cela se répète, demande un avis médical.',key)}
+ }
+}
 async function sendCycleNotification(title,body,tag){
+ const plugin=nativeLocalNotifications();
+ if(plugin){
+  if(!await nativeHasPermission(plugin))return;
+  try{await plugin.schedule({notifications:[{id:notificationId(tag||title),title,body,schedule:{at:new Date(Date.now()+1200)},smallIcon:'ic_stat_icon_config_sample',iconColor:'#ad4779'}]})}catch(e){console.warn('Notification native:',e)}
+  return;
+ }
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  try{
   if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.ready;if(reg&&typeof reg.showNotification==='function'){await reg.showNotification(title,{body,tag,icon:'./icon.svg',badge:'./icon.svg'});return}}
@@ -1176,51 +1240,61 @@ async function sendCycleNotification(title,body,tag){
  }catch(e){try{new Notification(title,{body,tag})}catch(x){}}
 }
 async function enableNotifications(){
- if(!('Notification' in window)){toast('Ce navigateur ne prend pas en charge les notifications.');return}
+ const plugin=nativeLocalNotifications();
  try{
-  let p=Notification.permission;
-  if(p==='default')p=await Notification.requestPermission();
+  if(plugin){
+   let permission=await plugin.checkPermissions();
+   if(permission.display!=='granted')permission=await plugin.requestPermissions();
+   if(permission.display==='granted'){
+    await sendCycleNotification('Mon Cycle 🌸','Les notifications locales sont activées sur cet appareil.','mc-notifications-enabled');
+    await checkCycleReminder();await checkDailyLogReminder();await checkLateAlert();
+    toast('Notifications activées 🌸 Les rappels continueront même lorsque l’application est fermée.');
+   }else toast('Autorisation refusée. Active les notifications de Mon Cycle dans les paramètres du téléphone.');
+   return;
+  }
+  if(!('Notification' in window)){toast('Ce navigateur ne prend pas en charge les notifications.');return}
+  let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
   if(p==='granted'){
    await sendCycleNotification('Mon Cycle 🌸','Les notifications locales sont activées sur cet appareil.','mc-notifications-enabled');
    await checkCycleReminder();await checkDailyLogReminder();await checkLateAlert();
    toast('Notifications locales activées 🌸 Les rappels seront vérifiés à chaque ouverture de Mon Cycle.');
-  }else if(p==='denied'){
-   toast('Autorisation bloquée. Ouvre les paramètres du site dans Chrome puis autorise les notifications.');
-  }else{
-   toast('Autorisation non accordée. Réessaie depuis les paramètres du navigateur.');
-  }
- }catch(e){toast('Impossible d’activer les notifications. Vérifie les paramètres du navigateur.')}
+  }else if(p==='denied')toast('Autorisation bloquée. Ouvre les paramètres du site dans Chrome puis autorise les notifications.');
+  else toast('Autorisation non accordée. Réessaie depuis les paramètres du navigateur.');
+ }catch(e){toast('Impossible d’activer les notifications. Vérifie les paramètres du téléphone.')}
 }
 async function checkCycleReminder(){
+ const plugin=nativeLocalNotifications();
+ if(plugin){await scheduleNativeCycleReminders();return}
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  const p=phaseInfo();if(!p)return;
  const today=iso(new Date()),events=[
-  {date:p.next,days:[0,1,2,3],key:'period',title:'🌸 Tes règles approchent',body:d=>d===0?'Tes règles sont estimées aujourd’hui. Pense à préparer ce dont tu as besoin.': 'Tes prochaines règles sont estimées dans '+d+' jour(s). Pense à anticiper. Cette date reste approximative.'},
-  {date:p.fertileStart,days:[0,1],key:'fertile',title:'💜 Début de la période fertile estimée',body:d=>d===0?'Ta fenêtre fertile estimée commence aujourd’hui.': 'Ta fenêtre fertile estimée pourrait commencer demain. Les prévisions du calendrier ne sont pas une contraception.'},
+  {date:p.next,days:[0,1,2,3],key:'period',title:'🌸 Tes règles approchent',body:d=>d===0?'Tes règles sont estimées aujourd’hui. Pense à préparer ce dont tu as besoin.':'Tes prochaines règles sont estimées dans '+d+' jour(s). Pense à anticiper. Cette date reste approximative.'},
+  {date:p.fertileStart,days:[0,1],key:'fertile',title:'💜 Début de la période fertile estimée',body:d=>d===0?'Ta fenêtre fertile estimée commence aujourd’hui.':'Ta fenêtre fertile estimée pourrait commencer demain. Les prévisions du calendrier ne sont pas une contraception.'},
   {date:p.ov,days:[0,1],key:'ovulation',title:'🥚 Ovulation estimée',body:d=>d===0?'Ton ovulation est estimée aujourd’hui. Cette date peut varier d’un cycle à l’autre.':'Ton ovulation est estimée pour demain. Cette date peut varier d’un cycle à l’autre.'}
  ];
- for(const ev of events){
-  const days=diff(today,ev.date),key='mon-cycle-'+ev.key+'-'+ev.date;
-  if(days>=0&&ev.days.includes(days)&&!localStorage.getItem(key)){
-   await sendCycleNotification(ev.title,ev.body(days),key);localStorage.setItem(key,'1');
-  }
- }
+ for(const ev of events){const days=diff(today,ev.date),key='mon-cycle-'+ev.key+'-'+ev.date;if(days>=0&&ev.days.includes(days)&&!localStorage.getItem(key)){await sendCycleNotification(ev.title,ev.body(days),key);localStorage.setItem(key,'1')}}
 }
 async function checkDailyLogReminder(){
+ const plugin=nativeLocalNotifications();
+ if(plugin){await scheduleNativeDailyReminders();return}
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  const today=iso(new Date()),key='mon-cycle-daily-'+today;if(localStorage.getItem(key))return;
  localStorage.setItem(key,'1');
  await sendCycleNotification('Mon Cycle 🌸','Petit rappel du jour : note tes règles, ton humeur ou tes symptômes dans le Journal pour suivre ton cycle 💗',key);
 }
 async function checkLateAlert(){
+ const plugin=nativeLocalNotifications();
+ if(plugin){await scheduleNativeLateAlert();return}
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  const ls=lastStart();if(!ls)return;const late=diff(ls,iso(new Date()))-data.cycle;
- if(late>=7){const key='mon-cycle-late-'+ls;if(!localStorage.getItem(key)){
-  localStorage.setItem(key,'1');
-  await sendCycleNotification('Mon Cycle 🌸 — retard de règles','Tes règles ont environ '+late+' jours de retard par rapport à ton cycle habituel ('+data.cycle+' jours). Un décalage peut arriver. Si une grossesse est possible, un test peut vous renseigner ; si cela se répète, demande un avis médical.',key);
- }}
+ if(late>=7){const key='mon-cycle-late-'+ls;if(!localStorage.getItem(key)){localStorage.setItem(key,'1');await sendCycleNotification('Mon Cycle 🌸 — retard de règles','Tes règles ont environ '+late+' jours de retard par rapport à ton cycle habituel ('+data.cycle+' jours). Un décalage peut arriver. Si une grossesse est possible, un test peut vous renseigner ; si cela se répète, demande un avis médical.',key)}}
 }
-function checkEntryAlert(entry){if(!('Notification' in window)||Notification.permission!=='granted')return;if(!entry)return;const severe=(entry.symptoms||[]).some(s=>/intense|abondant/i.test(s));const down=(entry.mood==='Triste'||entry.mood==='Irritable')&&(entry.symptoms||[]).length>=3;if(severe||down){new Notification('Mon Cycle 🌸 — prends soin de toi',{body:'Tu as noté une journée difficile. Repose-toi, hydrate-toi et mets une bouillotte si besoin. Si la douleur est intense, nouvelle ou invalidante, consulte un professionnel de santé 💗'})}}
+function checkEntryAlert(entry){
+ if(!entry)return;
+ const severe=(entry.symptoms||[]).some(s=>/intense|abondant/i.test(s));
+ const down=(entry.mood==='Triste'||entry.mood==='Irritable')&&(entry.symptoms||[]).length>=3;
+ if(severe||down)sendCycleNotification('Mon Cycle 🌸 — prends soin de toi','Tu as noté une journée difficile. Repose-toi, hydrate-toi et mets une bouillotte si besoin. Si la douleur est intense, nouvelle ou invalidante, consulte un professionnel de santé 💗','mc-entry-alert-'+iso(new Date()));
+}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},5000)}
 function resetLogForm(){$('logDate').value=iso(new Date());$('flow').value='none';document.querySelectorAll('#symptoms input').forEach(c=>c.checked=false);$('mood').selectedIndex=0;$('notes').value=''}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkCycleReminder();checkDailyLogReminder();checkLateAlert()}});
