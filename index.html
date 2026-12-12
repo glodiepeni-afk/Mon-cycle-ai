@@ -2544,6 +2544,48 @@ try{if(Array.isArray(window.GENERAL_KNOWLEDGE)){
 })();
 
 </script>
+
+<script id="glodi-ai-knowledge-expansion">
+/* Extension de la base locale : apprentissage pratique, culture générale et aide quotidienne. */
+(function(){
+ 'use strict';
+ const pack=[
+  ['glodi-methode-apprentissage','Comment mieux apprendre et mémoriser ?','Pour mieux retenir, répartis tes révisions sur plusieurs jours, essaie de restituer les idées sans regarder tes notes, puis vérifie ce que tu as oublié. Explique le sujet avec tes propres mots et utilise des exemples. Des séances courtes et régulières sont souvent plus efficaces qu’une longue séance unique.'],
+  ['glodi-concentration','Comment améliorer ma concentration ?','Choisis une seule tâche, éloigne les notifications et fixe un objectif précis pour 20 à 30 minutes. Fais ensuite une courte pause. Si une pensée te distrait, note-la pour y revenir plus tard. Adapte la durée à ton énergie.'],
+  ['glodi-organisation','Aide-moi à organiser ma journée','Commence par noter tout ce que tu dois faire. Choisis ensuite trois priorités réalistes, estime le temps nécessaire et place les tâches importantes aux moments où tu as le plus d’énergie. Garde une marge pour les imprévus et prévois des pauses.'],
+  ['glodi-objectifs','Comment atteindre un objectif ?','Transforme ton objectif en petites actions mesurables. Définis une première étape réalisable aujourd’hui, une fréquence et une manière de suivre tes progrès. Réévalue ton plan chaque semaine : un objectif peut être ajusté sans être abandonné.'],
+  ['glodi-ecriture','Peux-tu m’aider à écrire un texte ?','Oui. Je peux t’aider à préparer un message, une lettre, un discours, un résumé ou un texte professionnel. Indique simplement le destinataire, le but et le ton souhaité ; je peux aussi corriger l’orthographe et améliorer la clarté.'],
+  ['glodi-orthographe','Comment améliorer mon orthographe ?','Relis une phrase à la fois, repère le sujet et le verbe, puis vérifie les accords. Pour les mots difficiles, utilise un dictionnaire et note les erreurs qui reviennent souvent. Lire régulièrement et réécrire ses propres phrases aide à progresser.'],
+  ['glodi-grammaire','Quelle est la différence entre nature et fonction ?','La nature indique ce qu’est un mot : nom, verbe, adjectif, pronom, adverbe, etc. La fonction indique son rôle dans la phrase : sujet, complément d’objet, attribut, complément circonstanciel, etc. Un même mot garde sa nature mais peut avoir des fonctions différentes selon la phrase.'],
+  ['glodi-conjugaison','Comment conjuguer un verbe au présent ?','Au présent, les terminaisons dépendent du groupe et du verbe. Pour les verbes réguliers du premier groupe en -er, on utilise généralement -e, -es, -e, -ons, -ez, -ent : je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent. Attention aux verbes irréguliers comme être, avoir et aller.'],
+  ['glodi-maths-pourcentage','Comment calculer un pourcentage ?','Pour calculer x % d’une valeur, multiplie cette valeur par x puis divise par 100. Exemple : 20 % de 150 = 150 × 20 ÷ 100 = 30. Pour augmenter une valeur de 20 %, multiplie-la par 1,20 ; pour la réduire de 20 %, multiplie-la par 0,80.'],
+  ['glodi-maths-regle-trois','Comment faire une règle de trois ?','Écris les deux grandeurs dans le même ordre. Si 3 cahiers coûtent 1 500 unités, alors 1 cahier coûte 1 500 ÷ 3 = 500 unités et 5 cahiers coûtent 500 × 5 = 2 500 unités. Vérifie toujours que les grandeurs sont proportionnelles.'],
+  ['glodi-science-eau','Pourquoi est-il important de boire de l’eau ?','L’eau participe au transport des nutriments, à la régulation de la température et au fonctionnement des organes. Les besoins varient selon la chaleur, l’activité, l’alimentation et la santé. Bois régulièrement et augmente les apports lorsque tu transpires davantage.'],
+  ['glodi-science-sommeil','Pourquoi le sommeil est-il important ?','Le sommeil aide le cerveau à consolider les apprentissages, soutient l’attention et participe à la récupération physique. Des horaires réguliers, une chambre calme et la réduction des écrans avant le coucher peuvent favoriser un meilleur sommeil.'],
+  ['glodi-numerique-internet','Quelle est la différence entre Internet et le Web ?','Internet est le réseau mondial qui relie des appareils et des réseaux entre eux. Le Web est un service qui fonctionne sur Internet et permet de consulter des pages et des sites avec un navigateur. Les e-mails et les appels en ligne utilisent aussi Internet sans être nécessairement le Web.'],
+  ['glodi-numerique-cloud','Qu’est-ce que le stockage dans le cloud ?','Le cloud permet de conserver des fichiers sur des serveurs accessibles par Internet, plutôt que seulement sur un appareil. Il facilite la synchronisation entre plusieurs appareils, mais nécessite de protéger son compte, de choisir un fournisseur fiable et de vérifier les options de confidentialité.'],
+  ['glodi-securite-motdepasse','Comment créer un mot de passe sécurisé ?','Utilise une phrase de passe longue et unique pour chaque service. Un gestionnaire de mots de passe peut t’aider à les conserver. Active l’authentification à deux facteurs lorsque c’est possible et ne partage jamais tes codes de connexion.'],
+  ['glodi-securite-hameconnage','Comment reconnaître un message frauduleux ?','Méfie-toi des messages qui créent une urgence, réclament un mot de passe, demandent un paiement inhabituel ou contiennent un lien inattendu. Vérifie l’adresse de l’expéditeur et contacte l’organisme par son site ou son numéro officiel plutôt que par le lien reçu.'],
+  ['glodi-communication-conflit','Comment gérer un désaccord ?','Essaie de décrire les faits sans insulte, explique ce que tu ressens avec des phrases commençant par « je », puis écoute le point de vue de l’autre. Cherchez un besoin commun et une solution concrète. Si la discussion devient menaçante, prends de la distance et cherche du soutien.'],
+  ['glodi-gestion-stress','Que faire quand je suis dépassée ?','Fais une pause et ralentis ta respiration. Écris ce qui te préoccupe, distingue ce qui dépend de toi de ce qui ne dépend pas de toi, puis choisis une petite action immédiate. Parler à une personne de confiance peut aussi alléger la pression.'],
+  ['glodi-budget-simple','Comment organiser un petit budget ?','Note tes revenus, tes dépenses fixes et tes dépenses variables. Mets d’abord de côté les dépenses essentielles, puis fixe une limite réaliste pour les autres achats. Note les dépenses pendant quelques semaines pour repérer les postes qui peuvent être ajustés.'],
+  ['glodi-cuisine-equilibre','Comment composer un repas équilibré ?','Essaie d’associer une source de protéines, des légumes ou des fruits, un féculent et de l’eau. Les aliments disponibles et les habitudes locales comptent : il n’est pas nécessaire d’avoir des produits coûteux ou importés pour varier les repas.'],
+  ['glodi-culture-geographie','Comment apprendre la géographie plus facilement ?','Commence par situer les continents et les océans, puis apprends les pays par régions. Associe chaque pays à sa capitale, à quelques repères géographiques et à une carte. Révise en essayant de retrouver les lieux sans regarder.'],
+  ['glodi-esprit-critique','Comment vérifier une information trouvée en ligne ?','Cherche l’auteur, la date, les sources citées et le contexte. Compare avec plusieurs sources indépendantes et fiables. Une image ou une affirmation très partagée n’est pas forcément vraie. Méfie-toi des titres sensationnels et des captures d’écran sans lien vers l’origine.'],
+  ['glodi-limites-assistant','Peux-tu toujours donner une réponse exacte ?','Non. Je peux mal interpréter une question, manquer d’informations ou produire une réponse inexacte. Pour les sujets importants, vérifie les faits auprès de sources fiables. Pour une urgence médicale, juridique ou financière, demande l’aide d’un professionnel compétent.'],
+  ['glodi-demande-exemple','Peux-tu donner un exemple ?','Bien sûr. Donne-moi le sujet ou la phrase que tu veux comprendre et je peux construire un exemple simple, puis expliquer chaque étape.'],
+  ['glodi-demande-etapes','Explique-moi étape par étape','D’accord. Je vais découper l’explication en petites étapes, utiliser des mots simples et ajouter un exemple. Si une étape n’est pas claire, indique-moi laquelle et je la reprendrai autrement.']
+ ];
+ try{
+  if(Array.isArray(window.GENERAL_KNOWLEDGE)){
+   const ids=new Set(window.GENERAL_KNOWLEDGE.map(x=>x&&x.id));
+   pack.forEach(([id,q,a])=>{if(!ids.has(id))window.GENERAL_KNOWLEDGE.push({id,questions:[q],answer:a,source:'Base de connaissances locale Glodi AI'});});
+  }
+ }catch(e){}
+ window.GlodiAIKnowledgeExpansion={version:'1.0',topics:pack.length,offline:true};
+})();
+</script>
+
 <style id="offline-model-ui">
 #offlineModelBtn{font-size:11px;white-space:nowrap;padding:8px 9px;min-width:48px}
 .offline-model-status{margin:8px 12px 0;padding:9px 11px;border-radius:12px;background:#f6f0fb;border:1px solid #e8def2;color:#5b4563;font-size:12px;line-height:1.45}
